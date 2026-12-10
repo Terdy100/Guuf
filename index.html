@@ -1,0 +1,761 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="GUUF â€” premium containers and merch built to carry your vibe. Bold colors, standout design, made for every day." />
+  <title>GUUF â€” Carry Your Vibe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=6" />
+</head>
+<body>
+  <!-- PRELOADER -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <div class="preloader-wordmark">
+        <span class="preloader-letter">G</span>
+        <span class="preloader-letter">U</span>
+        <span class="preloader-letter">U</span>
+        <span class="preloader-letter">F</span>
+      </div>
+      <div class="preloader-bar">
+        <div class="preloader-bar-fill" id="preloaderFill"></div>
+      </div>
+      <p class="preloader-tag">carry your vibe</p>
+    </div>
+  </div>
+
+  <!-- CUSTOM CURSOR GLOW -->
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+  <!-- NAV -->
+  <header class="nav" id="nav">
+    <a class="nav-brand" href="#top" aria-label="GUUF home">
+      <span class="nav-brand-mark">G</span>
+      <span class="nav-brand-name">GUUF</span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
+      <span></span><span></span>
+    </button>
+    <nav class="nav-menu" id="navMenu">
+      <a class="nav-link" href="#collection">Collection</a>
+      <a class="nav-link" href="#spin">The Vibe</a>
+      <a class="nav-link" href="#lookbook">Lookbook</a>
+      <a class="nav-link" href="#merch">Merch</a>
+      <a class="nav-link nav-link--pill" href="#contact">Get yours</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="hero-blob hero-blob--lime"></div>
+        <div class="hero-blob hero-blob--coral"></div>
+        <div class="hero-grid"></div>
+      </div>
+
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow hero-eyebrow">
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-text">Premium containers &amp; merch</span>
+          </p>
+          <h1 class="hero-title">
+            <span class="hero-title-line">
+              <span class="hero-title-word" data-reveal>CARRY</span>
+            </span>
+            <span class="hero-title-line">
+              <span class="hero-title-word hero-title-word--outline" data-reveal>YOUR</span>
+            </span>
+            <span class="hero-title-line hero-title-line--accent">
+              <span class="hero-title-word" data-reveal>VIBE.</span>
+              <span class="hero-title-badge" data-reveal-badge>
+                <svg viewBox="0 0 120 120" class="badge-svg" aria-hidden="true">
+                  <defs>
+                    <path id="badgeCircle" d="M 60, 60 m -42, 0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0" />
+                  </defs>
+                  <circle cx="60" cy="60" r="58" fill="none" stroke="currentColor" stroke-width="1" opacity="0.35"/>
+                  <circle cx="60" cy="60" r="46" fill="#5CF2B8" />
+                  <g class="badge-rotate">
+                    <text class="badge-text">
+                      <textPath href="#badgeCircle">GUUF â€¢ BOLD â€¢ EVERYDAY â€¢ GUUF â€¢ BOLD â€¢ EVERYDAY â€¢ </textPath>
+                    </text>
+                  </g>
+                  <path d="M52 60 L58 66 L70 52" fill="none" stroke="#161614" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </span>
+          </h1>
+          <p class="hero-lead" data-reveal>
+            Meet <strong>GUUF</strong> â€” the container that keeps up with your day and the merch that speaks your mood. Designed to stand out. Built to be carried everywhere.
+          </p>
+          <div class="hero-actions" data-reveal>
+            <a class="btn btn--primary" href="#collection">
+              <span>Explore the drop</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <div class="hero-stat">
+              <span class="hero-stat-num">6+</span>
+              <span class="hero-stat-label">bold colorways</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual" id="heroVisual">
+          <div class="hero-visual-stage">
+            <div class="hero-orbit" aria-hidden="true">
+              <span class="hero-orbit-dot"></span>
+            </div>
+            <div class="hero-card" id="heroCard">
+              <div class="hero-card-gloss" aria-hidden="true"></div>
+              <div class="hero-card-tag">
+                <span class="hero-card-tag-dot"></span>
+                <span>The Original</span>
+              </div>
+              <img src="assets/product-3.jpg" alt="GUUF premium container in a bold colorway" class="hero-card-img" id="heroImg" fetchpriority="high" decoding="async" />
+              <div class="hero-card-bottom">
+                <span class="hero-card-name">GUUF Container</span>
+                <span class="hero-card-price">Everyday essential</span>
+              </div>
+            </div>
+            <div class="hero-float-note hero-float-note--a">
+              <span class="note-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </span>
+              <span>Made to<br/><em>stand out</em></span>
+            </div>
+            <div class="hero-float-note hero-float-note--b">
+              <span class="note-big">100%</span>
+              <span class="note-small">vibe certified</span>
+            </div>
+
+            <figure class="hero-polaroid" aria-hidden="true">
+              <img src="assets/product-5.jpg" alt="" loading="lazy" decoding="async" />
+              <span class="hero-polaroid-tag">real guuf energy</span>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+      <a class="hero-scroll" href="#marquee" aria-label="Scroll down">
+        <span class="hero-scroll-line"></span>
+        <span class="hero-scroll-text">Scroll</span>
+      </a>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee" id="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <div class="marquee-group">
+          <span class="marquee-item">BOLD COLORS</span>
+          <span class="marquee-star">âœ¦</span>
+          <span class="marquee-item">PREMIUM CONTAINERS</span>
+          <span class="marquee-star">âœ¦</span>
+          <span class="marquee-item">MADE TO STAND OUT</span>
+          <span class="marquee-star">âœ¦</span>
+          <span class="marquee-item">CARRY YOUR VIBE</span>
+          <span class="marquee-star">âœ¦</span>
+          <span class="marquee-item">GUUF ORIGINAL</span>
+          <span class="marquee-star">âœ¦</span>
+        </div>
+        <div class="marquee-group" aria-hidden="true">
+          <span class="marquee-item">BOLD COLORS</span>
+          <span class="marquee-star">âœ¦</span>
+          <span class="marquee-item">PREMIUM CONTAINERS</span>
+          <span class="marquee-star">âœ¦</span>
+          <span class="marquee-item">MADE TO STAND OUT</span>
+          <span class="marquee-star">âœ¦</span>
+          <span class="marquee-item">CARRY YOUR VIBE</span>
+          <span class="marquee-star">âœ¦</span>
+          <span class="marquee-item">GUUF ORIGINAL</span>
+          <span class="marquee-star">âœ¦</span>
+        </div>
+      </div>
+    </div>
+    <!-- SPIN SHOWCASE (scroll-driven) -->
+    <section class="spin-section" id="spin">
+      <div class="spin-sticky">
+        <div class="spin-inner">
+          <div class="spin-copy">
+            <p class="eyebrow">
+              <span class="eyebrow-line"></span>
+              <span class="eyebrow-text">The GUUF experience</span>
+            </p>
+            <h2 class="section-title">
+              <span class="reveal-line"><span class="reveal-line-inner">Not just a container.</span></span>
+              <span class="reveal-line"><span class="reveal-line-inner"><span class="text-brown">A statement.</span></span></span>
+            </h2>
+            <p class="section-lead reveal-fade">
+              Every GUUF is designed to turn heads. Smooth finish, bold personality, and a feel that just hits different. Give it a spin.
+            </p>
+
+            <div class="spin-features">
+              <div class="spin-feature reveal-fade">
+                <div class="spin-feature-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v2m6.36.64-1.42 1.42M21 12h-2M7.05 7.05 5.64 5.64M5 12H3m4.05 4.95-1.41 1.41M12 19v2m6.36-2.64-1.42-1.42" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6"/></svg>
+                </div>
+                <div>
+                  <h3 class="spin-feature-title">Bold by design</h3>
+                  <p class="spin-feature-text">Colors that pop and a silhouette that owns the table.</p>
+                </div>
+              </div>
+              <div class="spin-feature reveal-fade">
+                <div class="spin-feature-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-7-4.5-7-10.2a4.2 4.2 0 0 1 7-2.8 4.2 4.2 0 0 1 7 2.8C19 16.5 12 21 12 21Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div>
+                  <h3 class="spin-feature-title">Made for daily life</h3>
+                  <p class="spin-feature-text">Your go-to companion, from morning hustle to late-night hangs.</p>
+                </div>
+              </div>
+              <div class="spin-feature reveal-fade">
+                <div class="spin-feature-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div>
+                  <h3 class="spin-feature-title">Unmistakably GUUF</h3>
+                  <p class="spin-feature-text">More than a product &mdash; it&rsquo;s a whole vibe you carry.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="spin-visual">
+            <div class="spin-stage" id="spinStage">
+              <div class="spin-stage-glow" aria-hidden="true"></div>
+              <div class="spin-stage-ring spin-stage-ring--outer" aria-hidden="true"></div>
+              <div class="spin-stage-ring spin-stage-ring--inner" aria-hidden="true"></div>
+              <div class="spin-card" id="spinCard">
+                <div class="spin-card-face spin-card-face--front">
+                  <img src="assets/product-1.jpg" alt="GUUF container showcased in a signature colorway" class="spin-card-img" id="spinCardImg" />
+                  <div class="spin-card-shine" aria-hidden="true"></div>
+                </div>
+                <div class="spin-card-reflection" aria-hidden="true">
+                  <img src="assets/product-1.jpg" alt="" class="spin-card-img" id="spinCardReflection" />
+                </div>
+              </div>
+              <div class="spin-orbit-label spin-orbit-label--top">
+                <span class="spin-orbit-dot"></span>
+                <span id="spinLabel">GUUF ORIGINAL</span>
+              </div>
+              <div class="spin-orbit-label spin-orbit-label--bottom">
+                <span class="spin-orbit-dot spin-orbit-dot--coral"></span>
+                <span>SCROLL TO EXPLORE</span>
+              </div>
+            </div>
+
+            <div class="spin-picker" id="spinPicker" aria-label="Choose a colorway">
+              <button class="spin-pick is-active" data-spin-src="assets/product-1.jpg" data-spin-label="GUUF ORIGINAL" data-spin-name="Classic" type="button">
+                <img src="assets/product-1.jpg" alt="Classic colorway" />
+              </button>
+              <button class="spin-pick" data-spin-src="assets/product-4.jpg" data-spin-label="FRESH DROP" data-spin-name="Fresh" type="button">
+                <img src="assets/product-4.jpg" alt="Fresh colorway" />
+              </button>
+              <button class="spin-pick" data-spin-src="assets/product-5.jpg" data-spin-label="BOLD MOOD" data-spin-name="Bold" type="button">
+                <img src="assets/product-5.jpg" alt="Bold colorway" />
+              </button>
+              <button class="spin-pick" data-spin-src="assets/product-6.jpg" data-spin-label="LIMITED VIBE" data-spin-name="Limited" type="button">
+                <img src="assets/product-6.jpg" alt="Limited colorway" />
+              </button>
+            </div>
+
+            <div class="spin-progress">
+              <div class="spin-progress-track">
+                <div class="spin-progress-fill" id="spinProgressFill"></div>
+              </div>
+              <div class="spin-progress-labels">
+                <span>01</span>
+                <span class="spin-progress-labels-name" id="spinName">Classic &mdash; GUUF vibe</span>
+                <span>GUUF</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="spin-side-text" aria-hidden="true">
+          <span>GUUF</span>
+          <span class="spin-side-text-star">âœ¦</span>
+          <span>GUUF</span>
+          <span class="spin-side-text-star">âœ¦</span>
+          <span>GUUF</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLLECTION -->
+    <section class="collection section" id="collection">
+      <div class="section-head section-head--row">
+        <div>
+          <p class="eyebrow">
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-text">The collection</span>
+          </p>
+          <h2 class="section-title">
+            <span class="reveal-line"><span class="reveal-line-inner">Pick your</span></span>
+            <span class="reveal-line"><span class="reveal-line-inner"><span class="text-coral">color.</span></span></span>
+          </h2>
+        </div>
+        <p class="section-lead section-lead--right reveal-fade">
+          Six moods, one GUUF energy. Find the one that feels like you &mdash; or collect them all.
+        </p>
+      </div>
+
+      <div class="collection-grid">
+        <article class="product-card reveal-card" data-color="lime">
+          <div class="product-card-media">
+            <div class="product-card-bg" aria-hidden="true"></div>
+            <div class="product-card-index">01</div>
+            <img src="assets/product-1.jpg" alt="GUUF container - colorway one" class="product-card-img" loading="lazy" decoding="async" />
+            <div class="product-card-hover"><span class="product-card-hover-pill">The Original</span></div>
+          </div>
+          <div class="product-card-info">
+            <div><p class="product-card-name">GUUF Classic</p><p class="product-card-note">Signature colorway</p></div>
+            <span class="product-card-swatch" style="--swatch:#5CF2B8" aria-label="Lime color"></span>
+          </div>
+        </article>
+
+        <article class="product-card reveal-card" data-color="coral">
+          <div class="product-card-media">
+            <div class="product-card-bg" aria-hidden="true"></div>
+            <div class="product-card-index">02</div>
+            <img src="assets/product-2.jpg" alt="GUUF container - colorway two" class="product-card-img" loading="lazy" decoding="async" />
+            <div class="product-card-hover"><span class="product-card-hover-pill">Fan Favorite</span></div>
+          </div>
+          <div class="product-card-info">
+            <div><p class="product-card-name">GUUF Pop</p><p class="product-card-note">Fresh &amp; loud</p></div>
+            <span class="product-card-swatch" style="--swatch:#FF6A3D" aria-label="Coral color"></span>
+          </div>
+        </article>
+
+        <article class="product-card reveal-card" data-color="ink">
+          <div class="product-card-media">
+            <div class="product-card-bg" aria-hidden="true"></div>
+            <div class="product-card-index">03</div>
+            <img src="assets/product-3.jpg" alt="GUUF container - colorway three" class="product-card-img" loading="lazy" decoding="async" />
+            <div class="product-card-hover"><span class="product-card-hover-pill">Statement Piece</span></div>
+          </div>
+          <div class="product-card-info">
+            <div><p class="product-card-name">GUUF Bold</p><p class="product-card-note">Own the moment</p></div>
+            <span class="product-card-swatch" style="--swatch:#161614" aria-label="Ink color"></span>
+          </div>
+        </article>
+
+        <article class="product-card reveal-card" data-color="mint">
+          <div class="product-card-media">
+            <div class="product-card-bg" aria-hidden="true"></div>
+            <div class="product-card-index">04</div>
+            <img src="assets/product-4.jpg" alt="GUUF container - colorway four" class="product-card-img" loading="lazy" decoding="async" />
+            <div class="product-card-hover"><span class="product-card-hover-pill">New Energy</span></div>
+          </div>
+          <div class="product-card-info">
+            <div><p class="product-card-name">GUUF Fresh</p><p class="product-card-note">Clean &amp; crisp</p></div>
+            <span class="product-card-swatch" style="--swatch:#A6E3B8" aria-label="Mint color"></span>
+          </div>
+        </article>
+
+        <article class="product-card reveal-card" data-color="blue">
+          <div class="product-card-media">
+            <div class="product-card-bg" aria-hidden="true"></div>
+            <div class="product-card-index">05</div>
+            <img src="assets/product-5.jpg" alt="GUUF container - colorway five" class="product-card-img" loading="lazy" decoding="async" />
+            <div class="product-card-hover"><span class="product-card-hover-pill">Crowd Pick</span></div>
+          </div>
+          <div class="product-card-info">
+            <div><p class="product-card-name">GUUF Wave</p><p class="product-card-note">Smooth &amp; playful</p></div>
+            <span class="product-card-swatch" style="--swatch:#7FB6FF" aria-label="Blue color"></span>
+          </div>
+        </article>
+
+        <article class="product-card reveal-card" data-color="gold">
+          <div class="product-card-media">
+            <div class="product-card-bg" aria-hidden="true"></div>
+            <div class="product-card-index">06</div>
+            <img src="assets/product-6.jpg" alt="GUUF container - colorway six" class="product-card-img" loading="lazy" decoding="async" />
+            <div class="product-card-hover"><span class="product-card-hover-pill">Limited Vibe</span></div>
+          </div>
+          <div class="product-card-info">
+            <div><p class="product-card-name">GUUF Edge</p><p class="product-card-note">For the bold ones</p></div>
+            <span class="product-card-swatch" style="--swatch:#F2C14E" aria-label="Gold color"></span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- IMAGE STRIP / GALLERY MARQUEE -->
+    <section class="gallery-strip" aria-label="GUUF gallery">
+      <div class="gallery-strip-head">
+        <p class="eyebrow">
+          <span class="eyebrow-line"></span>
+          <span class="eyebrow-text">In the wild</span>
+        </p>
+        <p class="gallery-strip-note">Real shots. Real vibe.</p>
+      </div>
+      <div class="gallery-marquee" id="galleryMarquee">
+        <div class="gallery-marquee-track">
+          <figure class="gallery-shot"><img src="assets/product-4.jpg" alt="GUUF product shot" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot"><img src="assets/product-2.jpg" alt="GUUF product shot" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot gallery-shot--video">
+            <video autoplay muted loop playsinline preload="metadata" poster="assets/product-5.jpg">
+              <source src="assets/clip-2.mp4" type="video/mp4" />
+            </video>
+            <span class="gallery-shot-badge">GUUF in motion</span>
+          </figure>
+          <figure class="gallery-shot"><img src="assets/product-5.jpg" alt="GUUF product shot" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot"><img src="assets/product-1.jpg" alt="GUUF product shot" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot"><img src="assets/product-6.jpg" alt="GUUF product shot" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot"><img src="assets/product-3.jpg" alt="GUUF product shot" loading="lazy" decoding="async" /></figure>
+          <!-- duplicate for seamless loop -->
+          <figure class="gallery-shot" aria-hidden="true"><img src="assets/product-4.jpg" alt="" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot" aria-hidden="true"><img src="assets/product-2.jpg" alt="" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot gallery-shot--video" aria-hidden="true">
+            <video autoplay muted loop playsinline preload="metadata" poster="assets/product-5.jpg">
+              <source src="assets/clip-2.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <figure class="gallery-shot" aria-hidden="true"><img src="assets/product-5.jpg" alt="" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot" aria-hidden="true"><img src="assets/product-1.jpg" alt="" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot" aria-hidden="true"><img src="assets/product-6.jpg" alt="" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot" aria-hidden="true"><img src="assets/product-3.jpg" alt="" loading="lazy" decoding="async" /></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="vibe-banner" id="vibe">
+      <div class="vibe-banner-media" aria-hidden="true">
+        <img src="assets/product-2.jpg" alt="" class="vibe-banner-img" id="vibeBannerImg" loading="lazy" decoding="async" />
+        <video class="vibe-banner-video" id="vibeBannerVideo" autoplay muted loop playsinline preload="metadata" poster="assets/product-2.jpg">
+          <source src="assets/clip-1.mp4" type="video/mp4" />
+        </video>
+        <div class="vibe-banner-overlay"></div>
+      </div>
+      <div class="vibe-banner-content">
+        <p class="eyebrow eyebrow--light">
+          <span class="eyebrow-line"></span>
+          <span class="eyebrow-text">The lifestyle</span>
+        </p>
+        <h2 class="vibe-banner-title">
+          <span class="reveal-line"><span class="reveal-line-inner">Built for the</span></span>
+          <span class="reveal-line"><span class="reveal-line-inner">ones who <span class="text-lime">move.</span></span></span>
+        </h2>
+        <p class="vibe-banner-lead reveal-fade">
+          From the desk to the street, GUUF fits right in. It&rsquo;s not just what you carry &mdash; it&rsquo;s how you show up.
+        </p>
+        <a class="btn btn--light reveal-fade" href="#contact">
+          <span>Join the vibe</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </section>
+    <!-- LOOKBOOK MOSAIC -->
+    <section class="lookbook section" id="lookbook">
+      <div class="section-head section-head--row">
+        <div>
+          <p class="eyebrow">
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-text">The lookbook</span>
+          </p>
+          <h2 class="section-title">
+            <span class="reveal-line"><span class="reveal-line-inner">Every angle.</span></span>
+            <span class="reveal-line"><span class="reveal-line-inner"><span class="text-coral">All attitude.</span></span></span>
+          </h2>
+        </div>
+        <p class="section-lead section-lead--right reveal-fade">
+          GUUF isn&rsquo;t one look &mdash; it&rsquo;s a whole mood. Different colors, different energy, same standout presence.
+        </p>
+      </div>
+
+      <div class="lookbook-grid">
+        <figure class="lookbook-item lookbook-item--a reveal-fade">
+          <div class="lookbook-media">
+            <img src="assets/product-6.jpg" alt="GUUF product lookbook shot" loading="lazy" decoding="async" />
+          </div>
+          <figcaption class="lookbook-caption">
+            <span class="lookbook-caption-index">01</span>
+            <span class="lookbook-caption-text">Bold look</span>
+          </figcaption>
+        </figure>
+
+        <figure class="lookbook-item lookbook-item--b reveal-fade">
+          <div class="lookbook-media">
+            <img src="assets/product-4.jpg" alt="GUUF product lookbook shot" loading="lazy" decoding="async" />
+          </div>
+          <figcaption class="lookbook-caption">
+            <span class="lookbook-caption-index">02</span>
+            <span class="lookbook-caption-text">Fresh energy</span>
+          </figcaption>
+        </figure>
+
+        <figure class="lookbook-item lookbook-item--c reveal-fade">
+          <div class="lookbook-media">
+            <img src="assets/product-5.jpg" alt="GUUF product lookbook shot" loading="lazy" decoding="async" />
+          </div>
+          <figcaption class="lookbook-caption">
+            <span class="lookbook-caption-index">03</span>
+            <span class="lookbook-caption-text">Your vibe</span>
+          </figcaption>
+          <div class="lookbook-stamp" aria-hidden="true">
+            <span>GUUF</span>
+          </div>
+        </figure>
+
+        <div class="lookbook-aside reveal-fade">
+          <p class="lookbook-aside-kicker">The GUUF promise</p>
+          <p class="lookbook-aside-big">Made to be <span class="text-lime">seen.</span></p>
+          <p class="lookbook-aside-text">From the color to the carry, every detail is built to feel good and look even better.</p>
+          <a class="btn btn--primary" href="#contact">
+            <span>Grab yours</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- MERCH / SHIRTS -->
+    <section class="merch section" id="merch">
+      <div class="merch-inner">
+        <div class="merch-visual reveal-fade">
+          <div class="merch-visual-frame">
+            <div class="merch-visual-tag">NEW DROP</div>
+            <img src="assets/product-4.jpg" alt="GUUF merch and lifestyle shot" class="merch-visual-img" loading="lazy" decoding="async" />
+            <div class="merch-visual-sticker" aria-hidden="true">
+              <svg viewBox="0 0 100 100">
+                <defs>
+                  <path id="merchCircle" d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0" />
+                </defs>
+                <circle cx="50" cy="50" r="49" fill="#FF6A3D"/>
+                <g class="merch-sticker-rotate">
+                  <text class="merch-sticker-text">
+                    <textPath href="#merchCircle">WEAR THE VIBE â€¢ WEAR THE VIBE â€¢ WEAR THE VIBE â€¢ </textPath>
+                  </text>
+                </g>
+                <text x="50" y="56" text-anchor="middle" class="merch-sticker-center">GUUF</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="merch-copy">
+          <p class="eyebrow">
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-text">The merch</span>
+          </p>
+          <h2 class="section-title">
+            <span class="reveal-line"><span class="reveal-line-inner">Wear it.</span></span>
+            <span class="reveal-line"><span class="reveal-line-inner"><span class="text-outline">Feel it.</span></span></span>
+          </h2>
+          <p class="section-lead reveal-fade">
+            The GUUF vibe doesn&rsquo;t stop at containers. Our shirts are made for the ones who like to keep it fresh, loud, and effortless. Same energy, different fit.
+          </p>
+          <ul class="merch-list">
+            <li class="merch-list-item reveal-fade">
+              <span class="merch-list-num">01</span>
+              <span class="merch-list-text">Bold GUUF graphics</span>
+            </li>
+            <li class="merch-list-item reveal-fade">
+              <span class="merch-list-num">02</span>
+              <span class="merch-list-text">Easy, everyday comfort</span>
+            </li>
+            <li class="merch-list-item reveal-fade">
+              <span class="merch-list-num">03</span>
+              <span class="merch-list-text">Colors that match your container</span>
+            </li>
+          </ul>
+
+          <div class="thickness-card reveal-fade" id="thicknessCard">
+            <div class="thickness-card-top">
+              <div>
+                <p class="thickness-kicker">Shirt quality</p>
+                <h3 class="thickness-title">Feel the thickness</h3>
+                <p class="thickness-sub">Pick a weight and see how the GUUF tee feels.</p>
+              </div>
+              <div class="thickness-gsm">
+                <span class="thickness-gsm-num" id="thicknessGsm">260</span>
+                <span class="thickness-gsm-unit">GSM</span>
+              </div>
+            </div>
+
+            <div class="thickness-body">
+              <div class="thickness-visual">
+                <div class="thickness-shirt" aria-hidden="true">
+                  <svg class="thickness-shirt-icon" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M40 18L20 34L30 52L40 46V102H80V46L90 52L100 34L80 18L70 24C67 29 63 32 60 32C57 32 53 29 50 24L40 18Z" fill="#EFEAE2" stroke="#161614" stroke-width="2.2" stroke-linejoin="round"/>
+                    <path d="M50 24C53 29 57 32 60 32C63 32 67 29 70 24" stroke="#161614" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M60 32V102" stroke="#161614" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.35"/>
+                  </svg>
+                  <div class="thickness-fabric" id="thicknessFabric">
+                    <div class="thickness-fabric-label"><span>Fabric edge</span></div>
+                    <div class="thickness-stack" id="thicknessStack">
+                      <span class="thickness-layer"></span>
+                      <span class="thickness-layer"></span>
+                      <span class="thickness-layer"></span>
+                      <span class="thickness-layer"></span>
+                      <span class="thickness-layer"></span>
+                      <span class="thickness-layer"></span>
+                      <span class="thickness-layer"></span>
+                      <span class="thickness-layer"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="thickness-controls">
+                <div class="thickness-pills" id="thicknessPills">
+                  <button type="button" class="thickness-pill" data-thickness="1">
+                    <span class="thickness-pill-name">Light</span>
+                    <span class="thickness-pill-gsm">180 GSM</span>
+                  </button>
+                  <button type="button" class="thickness-pill" data-thickness="2">
+                    <span class="thickness-pill-name">Everyday</span>
+                    <span class="thickness-pill-gsm">220 GSM</span>
+                  </button>
+                  <button type="button" class="thickness-pill is-active" data-thickness="3">
+                    <span class="thickness-pill-name">Heavy</span>
+                    <span class="thickness-pill-gsm">260 GSM</span>
+                  </button>
+                </div>
+
+                <div class="thickness-control">
+                  <label class="thickness-label" for="thicknessRange">Slide to compare</label>
+                  <input class="thickness-range" id="thicknessRange" type="range" min="1" max="3" step="1" value="3" />
+                </div>
+
+                <div class="thickness-meters">
+                  <div class="thickness-meter">
+                    <div class="thickness-meter-row"><span>Softness</span><span id="meterSoftnessVal">High</span></div>
+                    <div class="thickness-meter-track"><div class="thickness-meter-fill" id="meterSoftness" style="width:78%"></div></div>
+                  </div>
+                  <div class="thickness-meter">
+                    <div class="thickness-meter-row"><span>Structure</span><span id="meterStructureVal">Max</span></div>
+                    <div class="thickness-meter-track"><div class="thickness-meter-fill thickness-meter-fill--coral" id="meterStructure" style="width:92%"></div></div>
+                  </div>
+                </div>
+
+                <div class="thickness-meta">
+                  <p class="thickness-meta-name" id="thicknessName">Heavyweight Premium</p>
+                  <p class="thickness-meta-desc" id="thicknessDesc">Thick, structured, and premium on the body &mdash; the GUUF signature feel.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="merch-actions reveal-fade">
+            <a class="btn btn--primary" href="#contact">
+              <span>Cop the merch</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BIG STATEMENT -->
+    <section class="statement">
+      <div class="statement-inner">
+        <p class="statement-eyebrow reveal-fade">This is</p>
+        <h2 class="statement-title" id="statementTitle">
+          <span class="statement-word">MORE</span>
+          <span class="statement-word statement-word--outline">THAN</span>
+          <span class="statement-word">A</span>
+          <span class="statement-word statement-word--lime">CONTAINER.</span>
+        </h2>
+        <p class="statement-sub reveal-fade">It&rsquo;s your daily signature.</p>
+      </div>
+    </section>
+
+    <!-- CONTACT / CTA -->
+    <section class="contact section" id="contact">
+      <div class="contact-inner">
+        <div class="contact-copy">
+          <p class="eyebrow">
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-text">Get your GUUF</span>
+          </p>
+          <h2 class="section-title">
+            <span class="reveal-line"><span class="reveal-line-inner">Ready to</span></span>
+            <span class="reveal-line"><span class="reveal-line-inner">carry the <span class="text-coral">vibe?</span></span></span>
+          </h2>
+          <p class="section-lead reveal-fade">
+            GUUF containers and shirts are dropping in bold colorways. Hit us up to grab yours, ask about colors, or stock up for your crew.
+          </p>
+          <div class="contact-channels reveal-fade">
+            <a class="contact-channel" href="https://wa.me/" target="_blank" rel="noopener noreferrer" id="whatsappLink">
+              <span class="contact-channel-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="contact-channel-body">
+                <span class="contact-channel-label">WhatsApp</span>
+                <span class="contact-channel-value">Chat to order</span>
+              </span>
+              <span class="contact-channel-arrow" aria-hidden="true">&nearr;</span>
+            </a>
+            <a class="contact-channel" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" id="instagramLink">
+              <span class="contact-channel-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/></svg>
+              </span>
+              <span class="contact-channel-body">
+                <span class="contact-channel-label">Instagram</span>
+                <span class="contact-channel-value">See the latest drops</span>
+              </span>
+              <span class="contact-channel-arrow" aria-hidden="true">&nearr;</span>
+            </a>
+          </div>
+          <p class="contact-note reveal-fade">
+            <span class="contact-note-dot"></span>
+            <span>Tip: update the WhatsApp &amp; Instagram links in <code>index.html</code> with your real handles.</span>
+          </p>
+        </div>
+
+        <div class="contact-visual reveal-fade">
+          <div class="contact-visual-card">
+            <div class="contact-visual-glow" aria-hidden="true"></div>
+            <img src="assets/product-6.jpg" alt="GUUF container product shot" class="contact-visual-img" loading="lazy" decoding="async" />
+            <div class="contact-visual-overlay">
+              <p class="contact-visual-kicker">GUUF</p>
+              <p class="contact-visual-big">Carry<br/>your<br/><span class="text-lime">vibe.</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="footer-logo">GUUF</span>
+        <p class="footer-tagline">Premium containers &amp; merch.<br/>Built to stand out.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <p class="footer-col-title">Explore</p>
+          <a class="footer-link" href="#collection">Collection</a>
+          <a class="footer-link" href="#spin">The Vibe</a>
+          <a class="footer-link" href="#lookbook">Lookbook</a>
+          <a class="footer-link" href="#merch">Merch</a>
+        </div>
+        <div class="footer-col">
+          <p class="footer-col-title">Connect</p>
+          <a class="footer-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a class="footer-link" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-copy">&copy; <span id="footerYear"></span> GUUF. All rights reserved.</p>
+        <p class="footer-made">Made to carry your vibe.</p>
+      </div>
+    </div>
+    <div class="footer-giant" aria-hidden="true">GUUF</div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="app.js?v=6"></script>
+</body>
+</html>
+
+
+
