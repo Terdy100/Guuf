@@ -1,0 +1,248 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GUUF — Logo Concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{--ink:#161614;--paper:#F6F3EE;--lime:#D7FF5A;--coral:#FF6A3D;--line:rgba(22,22,20,.12);}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"DM Sans",system-ui,sans-serif;background:var(--paper);color:var(--ink);}
+  .wrap{max-width:1280px;margin:0 auto;padding:48px 28px 80px;}
+  .eyebrow{display:flex;align-items:center;gap:14px;font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#666;margin:0 0 18px;}
+  .eyebrow::before{content:"";width:34px;height:1px;background:#999;}
+  h1{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(2.4rem,6vw,4.8rem);line-height:.92;letter-spacing:-.04em;margin:0 0 16px;font-weight:800;}
+  .lead{max-width:640px;color:#555;font-size:17px;line-height:1.75;margin:0 0 40px;}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 28px rgba(22,22,20,.05);}
+  .preview{min-height:280px;display:flex;align-items:center;justify-content:center;padding:34px;position:relative;}
+  .preview.dark{background:#161614;}
+  .preview.lime{background:#D7FF5A;}
+  .preview.paper{background:#F6F3EE;}
+  .preview.coral{background:#FF6A3D;}
+  .meta{padding:20px 22px 22px;border-top:1px solid var(--line);}
+  .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#666;margin-bottom:8px;}
+  .name{font-family:"Bricolage Grotesque",sans-serif;font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0 0 8px;}
+  .desc{font-size:14px;line-height:1.7;color:#5c5c58;margin:0;}
+  .note{margin-top:34px;padding:20px 22px;background:#fff;border:1px solid var(--line);border-radius:14px;color:#555;line-height:1.75;font-size:14px;}
+  .swatches{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+  .swatch{display:flex;align-items:center;gap:8px;font-size:12px;color:#555;}
+  .dot{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.08);}
+  @media (max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  @media (max-width:640px){.grid{grid-template-columns:1fr;}.preview{min-height:240px;}}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <p class="eyebrow">GUUF Brand Identity</p>
+    <h1>Logo concepts<br/>to pick from.</h1>
+    <p class="lead">Five different directions for GUUF — from bold wordmarks to a container-inspired mark. Pick a vibe, then we can refine the winner into the real logo.</p>
+
+    <div class="grid">
+      <!-- 1 -->
+      <article class="card">
+        <div class="preview dark">
+          <svg width="320" height="160" viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GUUF wordmark concept">
+            <text x="160" y="92" text-anchor="middle" font-family="'Bricolage Grotesque', sans-serif" font-size="86" font-weight="800" letter-spacing="-3" fill="#F6F3EE">GUUF</text>
+            <circle cx="282" cy="58" r="10" fill="#D7FF5A"/>
+            <text x="160" y="128" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="10" font-weight="700" letter-spacing="10" fill="rgba(246,243,238,.62)">CARRY YOUR VIBE</text>
+          </svg>
+        </div>
+        <div class="meta">
+          <p class="tag">Concept 01</p>
+          <h2 class="name">The Bold Wordmark</h2>
+          <p class="desc">Clean, confident, and loud in the right way. The lime dot adds personality without clutter. Works on tags, boxes, shirts, and socials.</p>
+        </div>
+      </article>
+
+      <!-- 2 -->
+      <article class="card">
+        <div class="preview lime">
+          <svg width="320" height="180" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GUUF boxed logo concept">
+            <rect x="48" y="38" width="224" height="104" rx="10" fill="none" stroke="#161614" stroke-width="5"/>
+            <rect x="118" y="26" width="84" height="24" rx="6" fill="#D7FF5A" stroke="#161614" stroke-width="5"/>
+            <text x="160" y="103" text-anchor="middle" font-family="'Bricolage Grotesque', sans-serif" font-size="62" font-weight="800" letter-spacing="-2" fill="#161614">GUUF</text>
+            <text x="160" y="160" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="9" font-weight="700" letter-spacing="7" fill="rgba(22,22,20,.65)">OPEN. WEAR. REUSE.</text>
+          </svg>
+        </div>
+        <div class="meta">
+          <p class="tag">Concept 02</p>
+          <h2 class="name">The Container Mark</h2>
+          <p class="desc">A logo that hints at the GUUF box itself. Perfect for packaging and merch — and it tells the reuse/money-box story visually.</p>
+        </div>
+      </article>
+
+      <!-- 3 -->
+      <article class="card">
+        <div class="preview paper">
+          <svg width="300" height="200" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GUUF badge logo concept">
+            <defs>
+              <path id="badgeCircle" d="M 150,100 m -72,0 a 72,72 0 1,1 144,0 a 72,72 0 1,1 -144,0" />
+            </defs>
+            <circle cx="150" cy="100" r="86" fill="none" stroke="#161614" stroke-width="2"/>
+            <circle cx="150" cy="100" r="74" fill="#161614"/>
+            <circle cx="150" cy="100" r="68" fill="none" stroke="#D7FF5A" stroke-width="1.5" opacity=".7"/>
+            <text font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" letter-spacing="7" fill="#161614">
+              <textPath href="#badgeCircle" startOffset="25%">CARRY YOUR VIBE • GUUF • </textPath>
+            </text>
+            <text x="150" y="112" text-anchor="middle" font-family="'Bricolage Grotesque', sans-serif" font-size="52" font-weight="800" letter-spacing="-2" fill="#F6F3EE">GUUF</text>
+            <circle cx="150" cy="138" r="4" fill="#D7FF5A"/>
+          </svg>
+        </div>
+        <div class="meta">
+          <p class="tag">Concept 03</p>
+          <h2 class="name">The Stamp Badge</h2>
+          <p class="desc">Streetwear-ready and collectible. Feels like a seal of quality — great for stickers, box lids, shirt tags, and social profile pics.</p>
+        </div>
+      </article>
+
+      <!-- 4 -->
+      <article class="card">
+        <div class="preview dark">
+          <svg width="300" height="200" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GUUF monogram concept">
+            <rect x="86" y="36" width="128" height="128" rx="36" fill="#D7FF5A"/>
+            <path d="M150 72c-16.6 0-30 13.4-30 30s13.4 30 30 30c10.2 0 19.2-5.1 24.6-12.9" fill="none" stroke="#161614" stroke-width="8" stroke-linecap="round"/>
+            <path d="M156 102h20v18" fill="none" stroke="#161614" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="183" cy="74" r="5" fill="#161614"/>
+            <text x="150" y="188" text-anchor="middle" font-family="'Bricolage Grotesque', sans-serif" font-size="24" font-weight="800" letter-spacing="2" fill="#F6F3EE">GUUF</text>
+          </svg>
+        </div>
+        <div class="meta">
+          <p class="tag" style="color:#7a8f1a;">Concept 04 &#9733; Chosen</p>
+          <h2 class="name">The App/Icon Mark</h2>
+          <p class="desc">A compact “G” icon built for favicons, profile photos, and packaging stickers. Friendly, modern, and instantly recognizable at small sizes.</p>
+        </div>
+      </article>
+
+      <!-- 5 -->
+      <article class="card">
+        <div class="preview paper">
+          <svg width="340" height="170" viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GUUF playful logo concept">
+            <text x="170" y="92" text-anchor="middle" font-family="'Bricolage Grotesque', sans-serif" font-size="92" font-weight="800" letter-spacing="-4" fill="none" stroke="#161614" stroke-width="2.2">GUUF</text>
+            <text x="170" y="92" text-anchor="middle" font-family="'Bricolage Grotesque', sans-serif" font-size="92" font-weight="800" letter-spacing="-4" fill="#161614" transform="translate(5,4)" opacity="0.08">GUUF</text>
+            <rect x="228" y="78" width="58" height="22" rx="11" fill="#D7FF5A" transform="rotate(-10 257 89)"/>
+            <text x="257" y="93" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="9" font-weight="800" letter-spacing="1.5" fill="#161614" transform="rotate(-10 257 89)">VIBE</text>
+            <text x="170" y="132" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="11" font-weight="500" letter-spacing="5" fill="#5a5a56">wear it. keep it. reuse it.</text>
+          </svg>
+        </div>
+        <div class="meta">
+          <p class="tag">Concept 05</p>
+          <h2 class="name">The Playful Outline</h2>
+          <p class="desc">A fun, fashion-forward wordmark with a sticker accent. Feels youthful and expressive — great for tees, social posts, and campaign graphics.</p>
+        </div>
+      </article>
+
+      <!-- 6 -->
+      <article class="card">
+        <div class="preview coral">
+          <svg width="320" height="190" viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GUUF box smile concept">
+            <g transform="translate(160 78)">
+              <rect x="-62" y="-34" width="124" height="82" rx="10" fill="#F6F3EE"/>
+              <path d="M-62 -10h124" stroke="#161614" stroke-width="4"/>
+              <rect x="-18" y="-46" width="36" height="20" rx="5" fill="#D7FF5A" stroke="#161614" stroke-width="4"/>
+              <path d="M-22 18c10 14 34 14 44 0" fill="none" stroke="#161614" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="-20" cy="6" r="4" fill="#161614"/>
+              <circle cx="20" cy="6" r="4" fill="#161614"/>
+            </g>
+            <text x="160" y="162" text-anchor="middle" font-family="'Bricolage Grotesque', sans-serif" font-size="40" font-weight="800" letter-spacing="-1" fill="#161614">GUUF</text>
+          </svg>
+        </div>
+        <div class="meta">
+          <p class="tag">Concept 06</p>
+          <h2 class="name">The Mascot Box</h2>
+          <p class="desc">Playful and memorable. The smiling box turns your packaging into a character — perfect for the “reuse me as a money box” story.</p>
+        </div>
+      </article>
+
+      <!-- 4A -->
+      <article class="card">
+        <div class="preview dark">
+          <svg width="340" height="160" viewBox="0 0 340 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GUUF icon lockup variation">
+            <g transform="translate(38,28)">
+              <rect x="0" y="0" width="84" height="84" rx="24" fill="#D7FF5A"/>
+              <path d="M42 22c-11.6 0-21 9.4-21 21s9.4 21 21 21c7.2 0 13.5-3.6 17.3-9" fill="none" stroke="#161614" stroke-width="6" stroke-linecap="round"/>
+              <path d="M46 43h14v13" fill="none" stroke="#161614" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="63" cy="24" r="3.8" fill="#161614"/>
+            </g>
+            <text x="142" y="82" font-family="'Bricolage Grotesque', sans-serif" font-size="58" font-weight="800" letter-spacing="-2" fill="#F6F3EE">GUUF</text>
+            <text x="144" y="106" font-family="'DM Sans', sans-serif" font-size="9" font-weight="700" letter-spacing="7" fill="rgba(246,243,238,.6)">CARRY YOUR VIBE</text>
+          </svg>
+        </div>
+        <div class="meta">
+          <p class="tag">Concept 04A / Variation</p>
+          <h2 class="name">Icon + Wordmark Lockup</h2>
+          <p class="desc">The chosen icon paired with the GUUF name. This is the best all-round version for the website header, packaging, and socials.</p>
+        </div>
+      </article>
+
+      <!-- 4B -->
+      <article class="card">
+        <div class="preview lime">
+          <svg width="300" height="200" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GUUF inverted icon variation">
+            <rect x="86" y="36" width="128" height="128" rx="36" fill="#161614"/>
+            <path d="M150 72c-16.6 0-30 13.4-30 30s13.4 30 30 30c10.2 0 19.2-5.1 24.6-12.9" fill="none" stroke="#D7FF5A" stroke-width="8" stroke-linecap="round"/>
+            <path d="M156 102h20v18" fill="none" stroke="#D7FF5A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="183" cy="74" r="5" fill="#D7FF5A"/>
+            <text x="150" y="188" text-anchor="middle" font-family="'Bricolage Grotesque', sans-serif" font-size="24" font-weight="800" letter-spacing="2" fill="#161614">GUUF</text>
+          </svg>
+        </div>
+        <div class="meta">
+          <p class="tag">Concept 04B / Variation</p>
+          <h2 class="name">Inverted Icon</h2>
+          <p class="desc">Dark tile with lime details. Strong for stickers, dark packaging, and bold social posts.</p>
+        </div>
+      </article>
+
+      <!-- 4C -->
+      <article class="card">
+        <div class="preview paper">
+          <svg width="300" height="200" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GUUF circle icon variation">
+            <circle cx="150" cy="92" r="64" fill="#D7FF5A"/>
+            <circle cx="150" cy="92" r="58" fill="none" stroke="#161614" stroke-width="2" opacity="0.12"/>
+            <path d="M150 64c-15.5 0-28 12.5-28 28s12.5 28 28 28c9.5 0 17.9-4.7 23-12" fill="none" stroke="#161614" stroke-width="7.5" stroke-linecap="round"/>
+            <path d="M156 92h18v17" fill="none" stroke="#161614" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="181" cy="66" r="4.8" fill="#161614"/>
+            <text x="150" y="186" text-anchor="middle" font-family="'Bricolage Grotesque', sans-serif" font-size="24" font-weight="800" letter-spacing="2" fill="#161614">GUUF</text>
+          </svg>
+        </div>
+        <div class="meta">
+          <p class="tag">Concept 04C / Variation</p>
+          <h2 class="name">Circle Icon</h2>
+          <p class="desc">A softer round version of the chosen mark. Friendly and clean ? great for profile pictures and app-style use.</p>
+        </div>
+      </article>
+
+      <!-- 4D -->
+      <article class="card">
+        <div class="preview dark">
+          <svg width="320" height="200" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GUUF outline icon variation">
+            <rect x="96" y="30" width="128" height="128" rx="36" fill="none" stroke="#D7FF5A" stroke-width="3"/>
+            <path d="M160 66c-16.6 0-30 13.4-30 30s13.4 30 30 30c10.2 0 19.2-5.1 24.6-12.9" fill="none" stroke="#F6F3EE" stroke-width="7" stroke-linecap="round"/>
+            <path d="M166 96h20v18" fill="none" stroke="#F6F3EE" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="193" cy="68" r="5" fill="#D7FF5A"/>
+            <text x="160" y="186" text-anchor="middle" font-family="'Bricolage Grotesque', sans-serif" font-size="24" font-weight="800" letter-spacing="2" fill="#F6F3EE">GUUF</text>
+          </svg>
+        </div>
+        <div class="meta">
+          <p class="tag">Concept 04D / Variation</p>
+          <h2 class="name">Outline Icon</h2>
+          <p class="desc">A lighter, premium outline take. Useful for watermarks, embroidery, and subtle brand placements.</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="note">
+      <strong>How to use this:</strong> open <code>logo-concepts.html</code> in your browser and pick your favorite direction. I can then refine the chosen one (colors, spacing, icon, and a final SVG/PNG export) and apply it to the website.
+      <div class="swatches">
+        <span class="swatch"><span class="dot" style="background:#161614"></span>Ink #161614</span>
+        <span class="swatch"><span class="dot" style="background:#F6F3EE"></span>Paper #F6F3EE</span>
+        <span class="swatch"><span class="dot" style="background:#D7FF5A"></span>Lime #D7FF5A</span>
+        <span class="swatch"><span class="dot" style="background:#FF6A3D"></span>Coral #FF6A3D</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

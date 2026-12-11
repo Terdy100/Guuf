@@ -26,7 +26,7 @@
     }
 
     let progress = 0;
-    const duration = prefersReduced ? 200 : 1400;
+    const duration = prefersReduced ? 200 : 1900;
     const start = performance.now();
 
     function tick(now) {
@@ -45,7 +45,7 @@
           preloader.classList.add('is-hidden');
           document.body.classList.remove('is-loading');
           initSite();
-        }, prefersReduced ? 0 : 350);
+        }, prefersReduced ? 0 : 450);
       }
     }
 
@@ -63,6 +63,11 @@
     setupFooterYear();
     setupSmoothAnchors();
     setupThickness();
+    setupGallery();
+    setupWaitlist();
+    setupVibeVideo();
+    setupMotionVideos();
+    setupGalleryAutoRefresh();
 
     if (prefersReduced) {
       // Show everything without motion
@@ -284,12 +289,14 @@
     const badge = document.querySelector('[data-reveal-badge]');
     const lead = document.querySelector('.hero-lead');
     const actions = document.querySelector('.hero-actions');
+    const proof = document.querySelector('.hero-proof');
+    const picks = document.querySelector('.hero-picks');
     const visual = document.querySelector('.hero-visual-stage');
     const accentWord = document.querySelector('.hero-title-line--accent .hero-title-word');
 
     if (!window.gsap) {
       // Fallback: just show
-      [eyebrow, ...words, badge, lead, actions, visual].forEach(el => {
+      [eyebrow, ...words, badge, lead, actions, proof, picks, visual].forEach(el => {
         if (!el) return;
         el.style.opacity = '1';
         el.style.transform = 'none';
@@ -301,7 +308,7 @@
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
     // Set initial states
-    gsap.set([eyebrow, lead, actions], { autoAlpha: 0, y: 24 });
+    gsap.set([eyebrow, lead, actions, proof, picks], { autoAlpha: 0, y: 24 });
     gsap.set(words, { yPercent: 120, autoAlpha: 0 });
     gsap.set(badge, { autoAlpha: 0, scale: 0.6, rotation: -20 });
     gsap.set(visual, { autoAlpha: 0, y: 60, scale: 0.96 });
@@ -323,6 +330,8 @@
       }, 0.75)
       .to(lead, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.75)
       .to(actions, { autoAlpha: 1, y: 0, duration: 0.8 }, 0.95)
+      .to(proof, { autoAlpha: 1, y: 0, duration: 0.8 }, 1.05)
+      .to(picks, { autoAlpha: 1, y: 0, duration: 0.8 }, 1.15)
       .to(visual, { autoAlpha: 1, y: 0, scale: 1, duration: 1.2, ease: 'power3.out' }, 0.35);
 
     // Underline swipe
@@ -764,6 +773,362 @@
     });
 
     apply(range.value);
+  }
+
+  // --------------------------------------------------
+  // GALLERY (dynamic from assets/clothing/gallery-data.js)
+  // --------------------------------------------------
+  function setupGallery() {
+    const grid = document.getElementById('gGrid');
+    const filtersWrap = document.getElementById('gFilters');
+    const count = document.getElementById('gCount');
+    const heroCount = document.getElementById('gHeroCount');
+    const empty = document.getElementById('gEmpty');
+    if (!grid) return;
+
+    const nice = (s) => String(s || '').replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).trim();
+    const labelFor = (cat) => {
+      const c = String(cat || '').toLowerCase();
+      if (c === 'tshirt' || c === 't-shirts' || c === 'tee' || c === 'tees') return 'T-Shirts';
+      if (c === 'hoodie' || c === 'hoodies') return 'Hoodies';
+      if (c === 'set' || c === 'sets') return 'Sets';
+      if (c === 'all') return 'All';
+      return nice(c);
+    };
+
+    let activeFilter = 'all';
+
+    function getData() {
+      return Array.isArray(window.GUUF_GALLERY) ? window.GUUF_GALLERY.slice() : [];
+    }
+
+    function render(items) {
+      grid.innerHTML = '';
+      items.forEach((item) => {
+        const cat = String(item.category || 'clothing').toLowerCase();
+        const titleText = item.title || nice((item.src || '').split('/').pop().replace(/\.[^.]+$/, ''));
+        const tag = item.tag || 'GUUF';
+        const card = document.createElement('article');
+        card.className = 'g-card';
+        card.setAttribute('data-category', cat);
+        card.innerHTML = `
+          <button class="g-card-media" type="button" data-lightbox="${item.src}" data-title="${titleText.replace(/"/g,'&quot;')}" data-type="${labelFor(cat).replace(/"/g,'&quot;')}" aria-label="Open ${titleText.replace(/"/g,'&quot;')}">
+            <img src="${item.src}" alt="${titleText.replace(/"/g,'&quot;')}" loading="lazy" decoding="async" />
+            <div class="g-card-overlay"><span class="g-card-view">View</span></div>
+          </button>
+          <div class="g-card-info">
+            <div>
+              <p class="g-card-type">${labelFor(cat)}</p>
+              <h2 class="g-card-name">${titleText}</h2>
+            </div>
+            <span class="g-card-tag">${tag}</span>
+          </div>`;
+        grid.appendChild(card);
+      });
+      if (heroCount) heroCount.textContent = String(items.length);
+    }
+
+    function buildFilters(items) {
+      if (!filtersWrap) return;
+      const cats = [];
+      items.forEach(item => {
+        const c = String(item.category || 'clothing').toLowerCase();
+        if (!cats.includes(c)) cats.push(c);
+      });
+      if (activeFilter !== 'all' && !cats.includes(activeFilter)) activeFilter = 'all';
+      filtersWrap.innerHTML = '';
+      const allBtn = document.createElement('button');
+      allBtn.className = 'g-filter' + (activeFilter === 'all' ? ' is-active' : '');
+      allBtn.type = 'button';
+      allBtn.setAttribute('data-filter', 'all');
+      allBtn.textContent = 'All';
+      filtersWrap.appendChild(allBtn);
+      cats.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'g-filter' + (activeFilter === cat ? ' is-active' : '');
+        btn.type = 'button';
+        btn.setAttribute('data-filter', cat);
+        btn.textContent = labelFor(cat);
+        filtersWrap.appendChild(btn);
+      });
+      filtersWrap.querySelectorAll('.g-filter[data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.getAttribute('data-filter') || 'all';
+          filtersWrap.querySelectorAll('.g-filter').forEach(b => b.classList.toggle('is-active', b === btn));
+          apply(activeFilter);
+        });
+      });
+    }
+
+    function apply(filter) {
+      const cards = Array.from(grid.querySelectorAll('.g-card[data-category]'));
+      let visible = 0;
+      cards.forEach(card => {
+        const cat = card.getAttribute('data-category');
+        const match = filter === 'all' || cat === filter;
+        card.classList.toggle('is-hidden', !match);
+        if (match) visible++;
+      });
+      if (count) count.textContent = String(visible);
+      if (empty) empty.hidden = visible !== 0;
+    }
+
+    function renderAll() {
+      const data = getData();
+      render(data);
+      buildFilters(data);
+      apply(activeFilter);
+    }
+
+    renderAll();
+
+    // Lightbox (delegated)
+    const lightbox = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightboxImg');
+    const lbTitle = document.getElementById('lightboxTitle');
+    const lbType = document.getElementById('lightboxType');
+    const lbClose = document.getElementById('lightboxClose');
+    function openLightbox(src, t, ty) {
+      if (!lightbox || !lbImg) return;
+      lbImg.src = src;
+      lbImg.alt = t || 'GUUF product';
+      if (lbTitle) lbTitle.textContent = t || '';
+      if (lbType) lbType.textContent = ty || '';
+      lightbox.classList.add('is-open');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+      if (!lightbox || !lbImg) return;
+      lightbox.classList.remove('is-open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      lbImg.src = '';
+    }
+    grid.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-lightbox]');
+      if (!btn) return;
+      openLightbox(btn.getAttribute('data-lightbox') || '', btn.getAttribute('data-title') || '', btn.getAttribute('data-type') || '');
+    });
+    if (lbClose) lbClose.addEventListener('click', closeLightbox);
+    if (lightbox) lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lightbox && lightbox.classList.contains('is-open')) closeLightbox(); });
+
+    // reveal
+    if (!prefersReduced && window.gsap && window.ScrollTrigger) {
+      gsap.fromTo(grid.children, { autoAlpha: 0, y: 36 }, {
+        autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out',
+        scrollTrigger: { trigger: grid, start: 'top 88%', once: true }
+      });
+    }
+
+    // Expose for auto-refresh
+    window.__GUUF_RENDER_GALLERY__ = renderAll;
+  }
+
+  // --------------------------------------------------
+  // WAITLIST (dynamic from assets/clothing/waitlist/waitlist-data.js)
+  // --------------------------------------------------
+  function setupWaitlist() {
+    const grid = document.getElementById('waitlistGrid');
+    const empty = document.getElementById('waitlistEmpty');
+    if (!grid) return;
+
+    function renderAll() {
+      const data = Array.isArray(window.GUUF_WAITLIST) ? window.GUUF_WAITLIST : [];
+      grid.innerHTML = '';
+      data.forEach((item) => {
+        const titleText = item.title || 'GUUF Item';
+        const tag = item.tag || 'Coming soon';
+        const card = document.createElement('article');
+        card.className = 'waitlist-card';
+        card.innerHTML = `
+          <div class="waitlist-media">
+            <img src="${item.src}" alt="${titleText}" loading="lazy" decoding="async" />
+            <span class="waitlist-badge">${tag}</span>
+          </div>
+          <div class="waitlist-info">
+            <div>
+              <h3 class="waitlist-name">${titleText}</h3>
+              <p class="waitlist-note">Preorder available</p>
+            </div>
+            <span class="waitlist-dot" aria-hidden="true"></span>
+          </div>`;
+        grid.appendChild(card);
+      });
+      if (empty) empty.hidden = data.length !== 0;
+    }
+
+    renderAll();
+    window.__GUUF_RENDER_WAITLIST__ = renderAll;
+
+    // reveal for dynamically added cards
+    if (!prefersReduced && window.gsap && window.ScrollTrigger && grid.children.length) {
+      gsap.fromTo(grid.children, { autoAlpha: 0, y: 36 }, {
+        autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out',
+        scrollTrigger: { trigger: grid, start: 'top 88%', once: true }
+      });
+    }
+  }
+
+  // --------------------------------------------------
+  // VIBE VIDEO (homepage watch control)
+  // --------------------------------------------------
+  function setupVibeVideo() {
+    const section = document.getElementById('vibe');
+    const video = document.getElementById('vibeBannerVideo');
+    const btn = document.getElementById('vibeWatchBtn');
+    const label = document.getElementById('vibeWatchLabel');
+    const soundBtn = document.getElementById('vibeSoundBtn');
+    const soundLabel = document.getElementById('vibeSoundLabel');
+    const content = document.getElementById('vibeContent');
+    if (!section || !video || !btn) return;
+
+    function sync() {
+      const watching = section.classList.contains('is-watching');
+      btn.setAttribute('aria-pressed', watching ? 'true' : 'false');
+      if (label) label.textContent = watching ? 'Back to vibe' : 'Watch the video';
+      if (soundBtn) {
+        soundBtn.setAttribute('aria-pressed', video.muted ? 'false' : 'true');
+        soundBtn.setAttribute('aria-label', video.muted ? 'Unmute video' : 'Mute video');
+      }
+      if (soundLabel) soundLabel.textContent = video.muted ? 'Sound off' : 'Sound on';
+      // swap icon
+      const svg = btn.querySelector('svg');
+      if (svg) {
+        svg.innerHTML = watching
+          ? '<path d="M7 7h3v10H7V7Zm7 0h3v10h-3V7Z" fill="currentColor"/>'
+          : '<path d="M8 7.5v9l8-4.5L8 7.5Z" fill="currentColor"/>';
+      }
+    }
+
+    function enterWatch() {
+      // pause other homepage videos
+      document.querySelectorAll('.motion-video').forEach(v => { try { v.pause(); } catch (e) {} });
+      section.classList.add('is-watching');
+      video.muted = false;
+      video.controls = true;
+      video.currentTime = 0;
+      const p = video.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+      sync();
+    }
+
+    function exitWatch() {
+      section.classList.remove('is-watching');
+      video.pause();
+      video.muted = true;
+      video.controls = false;
+      video.loop = true;
+      const p = video.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+      sync();
+    }
+
+    btn.addEventListener('click', () => {
+      if (section.classList.contains('is-watching')) exitWatch();
+      else enterWatch();
+    });
+
+    if (soundBtn) {
+      soundBtn.addEventListener('click', () => {
+        if (!section.classList.contains('is-watching')) {
+          enterWatch();
+          return;
+        }
+        video.muted = !video.muted;
+        sync();
+      });
+    }
+
+    // Clicking the darkened media area while watching exits watch mode (but not when clicking controls)
+    section.addEventListener('click', (e) => {
+      if (!section.classList.contains('is-watching')) return;
+      if (content && content.contains(e.target)) return;
+      if (soundBtn && soundBtn.contains(e.target)) return;
+      // ignore clicks on the video controls area (controls are native; best-effort: skip if inside video element)
+      if (video.contains(e.target)) return;
+      exitWatch();
+    });
+
+    video.addEventListener('ended', () => {
+      // if user watched to end in watch mode, return to ambient
+      if (section.classList.contains('is-watching')) exitWatch();
+    });
+
+    // Hero "Watch the video" link: scroll then start watching
+    document.querySelectorAll('a[href="#vibe"]').forEach(a => {
+      if (!/watch/i.test(a.textContent || '')) return;
+      a.addEventListener('click', () => {
+        setTimeout(() => { if (!section.classList.contains('is-watching')) enterWatch(); }, 450);
+      });
+    });
+
+    sync();
+  }
+
+  function setupMotionVideos() {
+    const videos = Array.from(document.querySelectorAll('.motion-video'));
+    if (!videos.length) return;
+    videos.forEach(v => {
+      v.addEventListener('play', () => {
+        videos.forEach(other => { if (other !== v && !other.paused) other.pause(); });
+        // also pause banner watch mode video to avoid double audio
+        const vibe = document.getElementById('vibeBannerVideo');
+        const vibeSection = document.getElementById('vibe');
+        if (vibe && vibe !== v && !vibe.paused && vibeSection && vibeSection.classList.contains('is-watching')) {
+          vibe.pause();
+        }
+      });
+    });
+  }
+
+  // --------------------------------------------------
+  // AUTO-REFRESH GALLERY DATA (works when watch-gallery.bat is running)
+  // --------------------------------------------------
+  function setupGalleryAutoRefresh() {
+    const hasGallery = !!document.getElementById('gGrid');
+    const hasWaitlist = !!document.getElementById('waitlistGrid');
+    if (!hasGallery && !hasWaitlist) return;
+
+    let lastGallerySig = JSON.stringify(window.GUUF_GALLERY || []);
+    let lastWaitlistSig = JSON.stringify(window.GUUF_WAITLIST || []);
+    let pending = 0;
+
+    function done() {
+      pending--;
+      if (pending > 0) return;
+      const gSig = JSON.stringify(window.GUUF_GALLERY || []);
+      const wSig = JSON.stringify(window.GUUF_WAITLIST || []);
+      if (gSig !== lastGallerySig) {
+        lastGallerySig = gSig;
+        if (typeof window.__GUUF_RENDER_GALLERY__ === 'function') window.__GUUF_RENDER_GALLERY__();
+      }
+      if (wSig !== lastWaitlistSig) {
+        lastWaitlistSig = wSig;
+        if (typeof window.__GUUF_RENDER_WAITLIST__ === 'function') window.__GUUF_RENDER_WAITLIST__();
+      }
+    }
+
+    function loadScript(src) {
+      pending++;
+      const s = document.createElement('script');
+      s.src = src + (src.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
+      s.async = true;
+      s.onload = () => { s.remove(); done(); };
+      s.onerror = () => { s.remove(); done(); };
+      document.body.appendChild(s);
+    }
+
+    function poll() {
+      if (document.hidden) return;
+      if (hasGallery) loadScript('assets/clothing/gallery-data.js');
+      if (hasWaitlist) loadScript('assets/clothing/waitlist/waitlist-data.js');
+    }
+
+    // Poll for changes (watch-gallery.bat updates the data files)
+    setInterval(poll, 4000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
   }
 
   // --------------------------------------------------
