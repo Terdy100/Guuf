@@ -1,38 +1,38 @@
 window.GUUF_GALLERY = [
     {
-        "src":  "assets/clothing/hoodie-guuf-bold.jpg",
-        "title":  "GUUF Bold Hoodie",
-        "category":  "hoodie",
-        "tag":  "Bold"
+        "src": "assets/clothing/guuf.jpeg",
+        "title": "Guuf Black",
+        "category": "clothing",
+        "tag": "New"
     },
     {
-        "src":  "assets/clothing/hoodie-guuf-edge.jpg",
-        "title":  "GUUF Edge Hoodie",
-        "category":  "hoodie",
-        "tag":  "Limited"
+        "src": "assets/clothing/Guuf-Blue.jpeg",
+        "title": "Guuf Blue",
+        "category": "tshirt",
+        "tag": "Classic"
     },
     {
-        "src":  "assets/clothing/set-guuf-everyday.jpg",
-        "title":  "GUUF Everyday Set",
-        "category":  "set",
-        "tag":  "Vibe"
+        "src": "assets/clothing/Guuf-Brown.jpeg",
+        "title": "Guuf Brown",
+        "category": "tshirt",
+        "tag": "Fresh"
     },
     {
-        "src":  "assets/clothing/tshirt-guuf-fresh.jpg",
-        "title":  "GUUF Fresh Tee",
-        "category":  "tshirt",
-        "tag":  "New"
+        "src": "assets/clothing/Guuf-orange.jpeg",
+        "title": "Guuf Orange",
+        "category": "hoodie",
+        "tag": "Limited"
     },
     {
-        "src":  "assets/clothing/tshirt-guuf-pop.jpg",
-        "title":  "GUUF Pop Tee",
-        "category":  "tshirt",
-        "tag":  "Fresh"
+        "src": "assets/clothing/guuf-red.jpeg",
+        "title": "Guuf Redd",
+        "category": "set",
+        "tag": "Vibe"
     },
     {
-        "src":  "assets/clothing/tshirt-guuf-signature.jpg",
-        "title":  "GUUF Signature Tee",
-        "category":  "tshirt",
-        "tag":  "Classic"
+        "src": "assets/clothing/Guuf-White.jpeg",
+        "title": "Guuf White",
+        "category": "tshirt",
+        "tag": "New"
     }
 ];
