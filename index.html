@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect x='14' y='14' width='100' height='100' rx='30' fill='%23D7FF5A'/%3E%3Cpath d='M64 42c-13.8 0-25 11.2-25 25s11.2 25 25 25c8.5 0 16-4.2 20.5-10.7' fill='none' stroke='%23161614' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M69 67h17v15' fill='none' stroke='%23161614' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='89' cy='45' r='4.5' fill='%23161614'/%3E%3C/svg%3E" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=20" />
+  <link rel="stylesheet" href="styles.css?v=34" />
 </head>
 <body>
   <!-- PRELOADER -->
@@ -51,18 +51,18 @@
   <!-- NAV -->
   <header class="nav" id="nav">
     <a class="nav-brand" href="#top" aria-label="GUUF home">
-      <span class="nav-brand-mark" aria-hidden="true"><svg class="nav-logo-icon" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect x="14" y="14" width="100" height="100" rx="30" fill="#D7FF5A"/><path d="M64 42c-13.8 0-25 11.2-25 25s11.2 25 25 25c8.5 0 16-4.2 20.5-10.7" fill="none" stroke="#161614" stroke-width="7" stroke-linecap="round"/><path d="M69 67h17v15" fill="none" stroke="#161614" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="89" cy="45" r="4.5" fill="#161614"/></svg></span>
-      <span class="nav-brand-name">GUUF</span>
+      <span class="nav-brand-mark" aria-hidden="true"><svg class="nav-logo-icon" viewBox="10 10 108 108" xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect x="14" y="14" width="100" height="100" rx="30" fill="#D7FF5A"/><path d="M64 42c-13.8 0-25 11.2-25 25s11.2 25 25 25c8.5 0 16-4.2 20.5-10.7" fill="none" stroke="#161614" stroke-width="7" stroke-linecap="round"/><path d="M69 67h17v15" fill="none" stroke="#161614" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="89" cy="45" r="4.5" fill="#161614"/></svg></span>
+      <span class="nav-brand-name"><span class="nav-brand-name-rest">UUF</span></span>
     </a>
     <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
       <span></span><span></span>
     </button>
     <nav class="nav-menu" id="navMenu">
-      <a class="nav-link" href="#collection">Collection</a>
+      <a class="nav-link" href="#top">Home</a>
       <a class="nav-link" href="gallery.html">Clothing</a>
       <a class="nav-link" href="#motion">Videos</a>
       <a class="nav-link" href="#testimonials">Reviews</a>
-      <a class="nav-link nav-link--pill" href="#contact">Get yours</a>
+      <a class="nav-link nav-link--pill" href="gallery.html">Shop catalogue</a>
     </nav>
   </header>
 
@@ -133,13 +133,13 @@
               <span class="hero-orbit-dot"></span>
             </div>
 
-            <div class="hero-card" id="heroCard">
+            <div class="hero-card hero-card--cutout" id="heroCard">
               <div class="hero-card-gloss" aria-hidden="true"></div>
               <div class="hero-card-tag">
                 <span class="hero-card-tag-dot"></span>
                 <span id="heroCardTag">The Original</span>
               </div>
-              <img src="assets/product-3.jpg" alt="GUUF premium container in a bold colorway" class="hero-card-img" id="heroImg" fetchpriority="high" decoding="async" />
+              <img src="assets/clothing/Home-Page%20copy.png" alt="GUUF premium container in a bold colorway" class="hero-card-img" id="heroImg" fetchpriority="high" decoding="async" />
               <div class="hero-card-bottom">
                 <span class="hero-card-name" id="heroCardName">GUUF Container</span>
                 <span class="hero-card-price">Everyday essential</span>
@@ -312,7 +312,7 @@
             </p>
             <h2 class="section-title">
               <span class="reveal-line"><span class="reveal-line-inner">See it</span></span>
-              <span class="reveal-line"><span class="reveal-line-inner">in <span class="text-lime">action.</span></span></span>
+              <span class="reveal-line"><span class="reveal-line-inner">in <span class="text-orange">action.</span></span></span>
             </h2>
           </div>
           <p class="section-lead reveal-fade">A closer look at the GUUF vibe. Press play and catch the energy.</p>
@@ -455,30 +455,34 @@
       </div>
       <div class="gallery-marquee" id="galleryMarquee">
         <div class="gallery-marquee-track">
-          <figure class="gallery-shot"><img src="assets/product-4.jpg" alt="GUUF product shot" loading="lazy" decoding="async" /></figure>
-          <figure class="gallery-shot"><img src="assets/product-2.jpg" alt="GUUF product shot" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot"><img src="assets/scroll pass/flyer-1.jpeg" alt="GUUF flyer" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot"><img src="assets/scroll pass/flyer-2.jpeg" alt="GUUF flyer" loading="lazy" decoding="async" /></figure>
           <figure class="gallery-shot gallery-shot--video">
             <video autoplay muted loop playsinline preload="metadata" poster="assets/product-5.jpg">
               <source src="assets/clip-2.mp4" type="video/mp4" />
             </video>
             <span class="gallery-shot-badge">GUUF in motion</span>
           </figure>
-          <figure class="gallery-shot"><img src="assets/product-5.jpg" alt="GUUF product shot" loading="lazy" decoding="async" /></figure>
-          <figure class="gallery-shot"><img src="assets/product-1.jpg" alt="GUUF product shot" loading="lazy" decoding="async" /></figure>
-          <figure class="gallery-shot"><img src="assets/product-6.jpg" alt="GUUF product shot" loading="lazy" decoding="async" /></figure>
-          <figure class="gallery-shot"><img src="assets/product-3.jpg" alt="GUUF product shot" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot"><img src="assets/scroll pass/flyer-3.jpeg" alt="GUUF flyer" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot"><img src="assets/scroll pass/flyer-4.jpeg" alt="GUUF flyer" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot"><img src="assets/scroll pass/flyer-5.jpeg" alt="GUUF flyer" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot"><img src="assets/scroll pass/flyer-6.jpeg" alt="GUUF flyer" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot"><img src="assets/scroll pass/flyer-7.jpeg" alt="GUUF flyer" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot"><img src="assets/scroll pass/flyer-8.jpeg" alt="GUUF flyer" loading="lazy" decoding="async" /></figure>
           <!-- duplicate for seamless loop -->
-          <figure class="gallery-shot" aria-hidden="true"><img src="assets/product-4.jpg" alt="" loading="lazy" decoding="async" /></figure>
-          <figure class="gallery-shot" aria-hidden="true"><img src="assets/product-2.jpg" alt="" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot" aria-hidden="true"><img src="assets/scroll pass/flyer-1.jpeg" alt="" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot" aria-hidden="true"><img src="assets/scroll pass/flyer-2.jpeg" alt="" loading="lazy" decoding="async" /></figure>
           <figure class="gallery-shot gallery-shot--video" aria-hidden="true">
             <video autoplay muted loop playsinline preload="metadata" poster="assets/product-5.jpg">
               <source src="assets/clip-2.mp4" type="video/mp4" />
             </video>
           </figure>
-          <figure class="gallery-shot" aria-hidden="true"><img src="assets/product-5.jpg" alt="" loading="lazy" decoding="async" /></figure>
-          <figure class="gallery-shot" aria-hidden="true"><img src="assets/product-1.jpg" alt="" loading="lazy" decoding="async" /></figure>
-          <figure class="gallery-shot" aria-hidden="true"><img src="assets/product-6.jpg" alt="" loading="lazy" decoding="async" /></figure>
-          <figure class="gallery-shot" aria-hidden="true"><img src="assets/product-3.jpg" alt="" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot" aria-hidden="true"><img src="assets/scroll pass/flyer-3.jpeg" alt="" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot" aria-hidden="true"><img src="assets/scroll pass/flyer-4.jpeg" alt="" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot" aria-hidden="true"><img src="assets/scroll pass/flyer-5.jpeg" alt="" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot" aria-hidden="true"><img src="assets/scroll pass/flyer-6.jpeg" alt="" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot" aria-hidden="true"><img src="assets/scroll pass/flyer-7.jpeg" alt="" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot" aria-hidden="true"><img src="assets/scroll pass/flyer-8.jpeg" alt="" loading="lazy" decoding="async" /></figure>
         </div>
       </div>
     </section>
@@ -760,7 +764,7 @@
             </p>
             <h2 class="section-title">
               <span class="reveal-line"><span class="reveal-line-inner">Don?t toss it.</span></span>
-              <span class="reveal-line"><span class="reveal-line-inner"><span class="text-lime">Repurpose it.</span></span></span>
+              <span class="reveal-line"><span class="reveal-line-inner"><span class="text-orange">Repurpose it.</span></span></span>
             </h2>
           </div>
           <p class="section-lead reveal-fade">Your GUUF cylinder is more than packaging. After unboxing, give it a second life.</p>
@@ -803,7 +807,7 @@
             </p>
             <h2 class="section-title">
               <span class="reveal-line"><span class="reveal-line-inner">Real people.</span></span>
-              <span class="reveal-line"><span class="reveal-line-inner">Real <span class="text-lime">vibes.</span></span></span>
+              <span class="reveal-line"><span class="reveal-line-inner">Real <span class="text-orange">vibes.</span></span></span>
             </h2>
           </div>
           <p class="section-lead reveal-fade">GUUF is made to be worn, carried, and noticed. Here’s what the community says.</p>
@@ -882,16 +886,16 @@
             <span class="reveal-line"><span class="reveal-line-inner">carry the <span class="text-coral">vibe?</span></span></span>
           </h2>
           <p class="section-lead reveal-fade">
-            GUUF containers and shirts are dropping in bold colorways. Hit us up to grab yours, ask about colors, or stock up for your crew.
+            Browse the catalogue, pick the item you like, then place your order. We?ll confirm size, price, and delivery with you on WhatsApp.
           </p>
           <div class="contact-channels reveal-fade">
-            <a class="contact-channel" href="https://wa.me/" target="_blank" rel="noopener noreferrer" id="whatsappLink">
+            <a class="contact-channel" href="gallery.html" id="shopLink">
               <span class="contact-channel-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2M3 8h18l-1 11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2L3 8Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 11a3 3 0 1 0 6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
               </span>
               <span class="contact-channel-body">
-                <span class="contact-channel-label">WhatsApp</span>
-                <span class="contact-channel-value">Chat to order</span>
+                <span class="contact-channel-label">Shop</span>
+                <span class="contact-channel-value">Browse the catalogue &amp; order</span>
               </span>
               <span class="contact-channel-arrow" aria-hidden="true">&nearr;</span>
             </a>
@@ -908,7 +912,7 @@
           </div>
           <p class="contact-note reveal-fade">
             <span class="contact-note-dot"></span>
-            <span>Tip: update the WhatsApp &amp; Instagram links in <code>index.html</code> with your real handles.</span>
+            <span>How to order: pick an item from the catalogue, tap <strong>Order</strong>, and we?ll confirm size, price, delivery &amp; <strong>MTN MoMo</strong> payment details on WhatsApp.</span>
           </p>
         </div>
 
@@ -932,14 +936,14 @@
       <div class="footer-brand">
         <div class="footer-logo-row">
           <span class="footer-logo-mark" aria-hidden="true">
-            <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" width="52" height="52">
+            <svg viewBox="10 10 108 108" xmlns="http://www.w3.org/2000/svg" width="52" height="52">
               <rect x="14" y="14" width="100" height="100" rx="30" fill="#D7FF5A"/>
               <path d="M64 42c-13.8 0-25 11.2-25 25s11.2 25 25 25c8.5 0 16-4.2 20.5-10.7" fill="none" stroke="#161614" stroke-width="7" stroke-linecap="round"/>
               <path d="M69 67h17v15" fill="none" stroke="#161614" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
               <circle cx="89" cy="45" r="4.5" fill="#161614"/>
             </svg>
           </span>
-          <span class="footer-logo">GUUF</span>
+          <span class="footer-logo"><span class="footer-logo-rest">UUF</span></span>
         </div>
         <p class="footer-tagline">Premium containers &amp; merch.<br/>Built to stand out.</p>
       </div>
@@ -953,7 +957,7 @@
         </div>
         <div class="footer-col">
           <p class="footer-col-title">Connect</p>
-          <a class="footer-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a class="footer-link" href="https://wa.me/233592812701?text=Hi%20GUUF%2C%20I%20want%20to%20place%20an%20order.%0AItem%3A%20__%0ASize/Fit%3A%20__%0AColor%3A%20__%0ADelivery%20location%3A%20__%0APayment%20preference%3A%20MTN%20MoMo" target="_blank" rel="noopener noreferrer">WhatsApp</a>
           <a class="footer-link" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a>
         </div>
       </div>
@@ -967,9 +971,23 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="app.js?v=20"></script>
+  <script src="app.js?v=34"></script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

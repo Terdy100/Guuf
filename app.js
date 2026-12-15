@@ -778,6 +778,12 @@
   // --------------------------------------------------
   // GALLERY (dynamic from assets/clothing/gallery-data.js)
   // --------------------------------------------------
+  const GUUF_WA_NUMBER = '233592812701';
+  function guufWaLink(itemName) {
+    const msg = `Hi GUUF, I want to order: ${itemName || ''}. Please confirm the available sizes, price, and delivery details.`;
+    return `https://wa.me/${GUUF_WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+  }
+
   function setupGallery() {
     const grid = document.getElementById('gGrid');
     const filtersWrap = document.getElementById('gFilters');
@@ -811,6 +817,7 @@
         const card = document.createElement('article');
         card.className = 'g-card';
         card.setAttribute('data-category', cat);
+        const waLink = guufWaLink(titleText);
         card.innerHTML = `
           <button class="g-card-media" type="button" data-lightbox="${item.src}" data-title="${titleText.replace(/"/g,'&quot;')}" data-type="${labelFor(cat).replace(/"/g,'&quot;')}" aria-label="Open ${titleText.replace(/"/g,'&quot;')}">
             <img src="${item.src}" alt="${titleText.replace(/"/g,'&quot;')}" loading="lazy" decoding="async" />
@@ -821,7 +828,10 @@
               <p class="g-card-type">${labelFor(cat)}</p>
               <h2 class="g-card-name">${titleText}</h2>
             </div>
-            <span class="g-card-tag">${tag}</span>
+            <div class="g-card-actions">
+              <span class="g-card-tag">${tag}</span>
+              <a class="g-card-order" href="${waLink}" target="_blank" rel="noopener noreferrer" aria-label="Order ${titleText.replace(/"/g,'&quot;')} on WhatsApp">Order</a>
+            </div>
           </div>`;
         grid.appendChild(card);
       });
@@ -942,6 +952,7 @@
         const tag = item.tag || 'Coming soon';
         const card = document.createElement('article');
         card.className = 'waitlist-card';
+        const waLink = guufWaLink(titleText);
         card.innerHTML = `
           <div class="waitlist-media">
             <img src="${item.src}" alt="${titleText}" loading="lazy" decoding="async" />
@@ -952,7 +963,7 @@
               <h3 class="waitlist-name">${titleText}</h3>
               <p class="waitlist-note">Preorder available</p>
             </div>
-            <span class="waitlist-dot" aria-hidden="true"></span>
+            <a class="waitlist-order" href="${waLink}" target="_blank" rel="noopener noreferrer" aria-label="Preorder ${titleText.replace(/"/g,'&quot;')} on WhatsApp">Preorder</a>
           </div>`;
         grid.appendChild(card);
       });
