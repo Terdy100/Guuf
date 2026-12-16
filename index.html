@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect x='14' y='14' width='100' height='100' rx='30' fill='%23D7FF5A'/%3E%3Cpath d='M64 42c-13.8 0-25 11.2-25 25s11.2 25 25 25c8.5 0 16-4.2 20.5-10.7' fill='none' stroke='%23161614' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M69 67h17v15' fill='none' stroke='%23161614' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='89' cy='45' r='4.5' fill='%23161614'/%3E%3C/svg%3E" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=34" />
+  <link rel="stylesheet" href="styles.css?v=40" />
 </head>
 <body>
   <!-- PRELOADER -->
@@ -320,7 +320,7 @@
         <div class="motion-grid">
           <figure class="motion-card reveal-fade">
             <div class="motion-media">
-              <video class="motion-video" controls playsinline preload="metadata" poster="assets/product-2.jpg">
+              <video class="motion-video" controls playsinline preload="none" poster="assets/product-2.jpg">
                 <source src="assets/clip-1.mp4" type="video/mp4" />
               </video>
             </div>
@@ -331,7 +331,7 @@
           </figure>
           <figure class="motion-card reveal-fade">
             <div class="motion-media">
-              <video class="motion-video" controls playsinline preload="metadata" poster="assets/product-5.jpg">
+              <video class="motion-video" controls playsinline preload="none" poster="assets/product-5.jpg">
                 <source src="assets/clip-3.mp4" type="video/mp4" />
               </video>
             </div>
@@ -363,25 +363,43 @@
         </p>
       </div>
 
-      <div class="collection-grid">
-        <article class="product-card reveal-card" data-color="lime">
-          <div class="product-card-media">
-            <div class="product-card-bg" aria-hidden="true"></div>
+      <div class="collection-grid collection-grid--vibes">
+        <article class="product-card vibe-card reveal-card" data-color="lime" tabindex="0">
+          <div class="product-card-media vibe-card-media">
+            <div class="vibe-card-fill" aria-hidden="true"></div>
+            <div class="vibe-card-pattern" aria-hidden="true"></div>
+            <div class="vibe-card-orb vibe-card-orb--a" aria-hidden="true"></div>
+            <div class="vibe-card-orb vibe-card-orb--b" aria-hidden="true"></div>
             <div class="product-card-index">01</div>
-            <img src="assets/product-1.jpg" alt="GUUF container - colorway one" class="product-card-img" loading="lazy" decoding="async" />
+            <div class="vibe-card-center">
+              <div class="vibe-card-mark" aria-hidden="true">
+                <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect x="14" y="14" width="100" height="100" rx="30" fill="rgba(255,255,255,0.22)"/><path d="M64 42c-13.8 0-25 11.2-25 25s11.2 25 25 25c8.5 0 16-4.2 20.5-10.7" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M69 67h17v15" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="89" cy="45" r="4.5" fill="currentColor"/></svg>
+              </div>
+              <p class="vibe-card-word">CLASSIC</p>
+              <p class="vibe-card-mood">Signature energy</p>
+            </div>
             <div class="product-card-hover"><span class="product-card-hover-pill">The Original</span></div>
           </div>
           <div class="product-card-info">
             <div><p class="product-card-name">GUUF Classic</p><p class="product-card-note">Signature colorway</p></div>
-            <span class="product-card-swatch" style="--swatch:#5CF2B8" aria-label="Lime color"></span>
+            <span class="product-card-swatch" style="--swatch:#5CF2B8" aria-label="Mint green color"></span>
           </div>
         </article>
 
-        <article class="product-card reveal-card" data-color="coral">
-          <div class="product-card-media">
-            <div class="product-card-bg" aria-hidden="true"></div>
+        <article class="product-card vibe-card reveal-card" data-color="coral" tabindex="0">
+          <div class="product-card-media vibe-card-media">
+            <div class="vibe-card-fill" aria-hidden="true"></div>
+            <div class="vibe-card-pattern" aria-hidden="true"></div>
+            <div class="vibe-card-orb vibe-card-orb--a" aria-hidden="true"></div>
+            <div class="vibe-card-orb vibe-card-orb--b" aria-hidden="true"></div>
             <div class="product-card-index">02</div>
-            <img src="assets/product-2.jpg" alt="GUUF container - colorway two" class="product-card-img" loading="lazy" decoding="async" />
+            <div class="vibe-card-center">
+              <div class="vibe-card-mark" aria-hidden="true">
+                <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect x="14" y="14" width="100" height="100" rx="30" fill="rgba(255,255,255,0.22)"/><path d="M64 42c-13.8 0-25 11.2-25 25s11.2 25 25 25c8.5 0 16-4.2 20.5-10.7" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M69 67h17v15" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="89" cy="45" r="4.5" fill="currentColor"/></svg>
+              </div>
+              <p class="vibe-card-word">POP</p>
+              <p class="vibe-card-mood">Fresh &amp; loud</p>
+            </div>
             <div class="product-card-hover"><span class="product-card-hover-pill">Fan Favorite</span></div>
           </div>
           <div class="product-card-info">
@@ -390,11 +408,20 @@
           </div>
         </article>
 
-        <article class="product-card reveal-card" data-color="ink">
-          <div class="product-card-media">
-            <div class="product-card-bg" aria-hidden="true"></div>
+        <article class="product-card vibe-card reveal-card" data-color="ink" tabindex="0">
+          <div class="product-card-media vibe-card-media">
+            <div class="vibe-card-fill" aria-hidden="true"></div>
+            <div class="vibe-card-pattern" aria-hidden="true"></div>
+            <div class="vibe-card-orb vibe-card-orb--a" aria-hidden="true"></div>
+            <div class="vibe-card-orb vibe-card-orb--b" aria-hidden="true"></div>
             <div class="product-card-index">03</div>
-            <img src="assets/product-3.jpg" alt="GUUF container - colorway three" class="product-card-img" loading="lazy" decoding="async" />
+            <div class="vibe-card-center">
+              <div class="vibe-card-mark" aria-hidden="true">
+                <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect x="14" y="14" width="100" height="100" rx="30" fill="rgba(255,255,255,0.12)"/><path d="M64 42c-13.8 0-25 11.2-25 25s11.2 25 25 25c8.5 0 16-4.2 20.5-10.7" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M69 67h17v15" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="89" cy="45" r="4.5" fill="currentColor"/></svg>
+              </div>
+              <p class="vibe-card-word">BOLD</p>
+              <p class="vibe-card-mood">Own the moment</p>
+            </div>
             <div class="product-card-hover"><span class="product-card-hover-pill">Statement Piece</span></div>
           </div>
           <div class="product-card-info">
@@ -403,11 +430,20 @@
           </div>
         </article>
 
-        <article class="product-card reveal-card" data-color="mint">
-          <div class="product-card-media">
-            <div class="product-card-bg" aria-hidden="true"></div>
+        <article class="product-card vibe-card reveal-card" data-color="mint" tabindex="0">
+          <div class="product-card-media vibe-card-media">
+            <div class="vibe-card-fill" aria-hidden="true"></div>
+            <div class="vibe-card-pattern" aria-hidden="true"></div>
+            <div class="vibe-card-orb vibe-card-orb--a" aria-hidden="true"></div>
+            <div class="vibe-card-orb vibe-card-orb--b" aria-hidden="true"></div>
             <div class="product-card-index">04</div>
-            <img src="assets/product-4.jpg" alt="GUUF container - colorway four" class="product-card-img" loading="lazy" decoding="async" />
+            <div class="vibe-card-center">
+              <div class="vibe-card-mark" aria-hidden="true">
+                <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect x="14" y="14" width="100" height="100" rx="30" fill="rgba(255,255,255,0.28)"/><path d="M64 42c-13.8 0-25 11.2-25 25s11.2 25 25 25c8.5 0 16-4.2 20.5-10.7" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M69 67h17v15" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="89" cy="45" r="4.5" fill="currentColor"/></svg>
+              </div>
+              <p class="vibe-card-word">FRESH</p>
+              <p class="vibe-card-mood">Clean &amp; crisp</p>
+            </div>
             <div class="product-card-hover"><span class="product-card-hover-pill">New Energy</span></div>
           </div>
           <div class="product-card-info">
@@ -416,11 +452,20 @@
           </div>
         </article>
 
-        <article class="product-card reveal-card" data-color="blue">
-          <div class="product-card-media">
-            <div class="product-card-bg" aria-hidden="true"></div>
+        <article class="product-card vibe-card reveal-card" data-color="blue" tabindex="0">
+          <div class="product-card-media vibe-card-media">
+            <div class="vibe-card-fill" aria-hidden="true"></div>
+            <div class="vibe-card-pattern" aria-hidden="true"></div>
+            <div class="vibe-card-orb vibe-card-orb--a" aria-hidden="true"></div>
+            <div class="vibe-card-orb vibe-card-orb--b" aria-hidden="true"></div>
             <div class="product-card-index">05</div>
-            <img src="assets/product-5.jpg" alt="GUUF container - colorway five" class="product-card-img" loading="lazy" decoding="async" />
+            <div class="vibe-card-center">
+              <div class="vibe-card-mark" aria-hidden="true">
+                <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect x="14" y="14" width="100" height="100" rx="30" fill="rgba(255,255,255,0.22)"/><path d="M64 42c-13.8 0-25 11.2-25 25s11.2 25 25 25c8.5 0 16-4.2 20.5-10.7" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M69 67h17v15" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="89" cy="45" r="4.5" fill="currentColor"/></svg>
+              </div>
+              <p class="vibe-card-word">WAVE</p>
+              <p class="vibe-card-mood">Smooth &amp; playful</p>
+            </div>
             <div class="product-card-hover"><span class="product-card-hover-pill">Crowd Pick</span></div>
           </div>
           <div class="product-card-info">
@@ -429,11 +474,20 @@
           </div>
         </article>
 
-        <article class="product-card reveal-card" data-color="gold">
-          <div class="product-card-media">
-            <div class="product-card-bg" aria-hidden="true"></div>
+        <article class="product-card vibe-card reveal-card" data-color="gold" tabindex="0">
+          <div class="product-card-media vibe-card-media">
+            <div class="vibe-card-fill" aria-hidden="true"></div>
+            <div class="vibe-card-pattern" aria-hidden="true"></div>
+            <div class="vibe-card-orb vibe-card-orb--a" aria-hidden="true"></div>
+            <div class="vibe-card-orb vibe-card-orb--b" aria-hidden="true"></div>
             <div class="product-card-index">06</div>
-            <img src="assets/product-6.jpg" alt="GUUF container - colorway six" class="product-card-img" loading="lazy" decoding="async" />
+            <div class="vibe-card-center">
+              <div class="vibe-card-mark" aria-hidden="true">
+                <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect x="14" y="14" width="100" height="100" rx="30" fill="rgba(255,255,255,0.24)"/><path d="M64 42c-13.8 0-25 11.2-25 25s11.2 25 25 25c8.5 0 16-4.2 20.5-10.7" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M69 67h17v15" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="89" cy="45" r="4.5" fill="currentColor"/></svg>
+              </div>
+              <p class="vibe-card-word">EDGE</p>
+              <p class="vibe-card-mood">For the bold ones</p>
+            </div>
             <div class="product-card-hover"><span class="product-card-hover-pill">Limited Vibe</span></div>
           </div>
           <div class="product-card-info">
@@ -459,13 +513,13 @@
           <figure class="gallery-shot"><img src="assets/scroll pass/flyer-2.jpeg" alt="GUUF flyer" loading="lazy" decoding="async" /></figure>
           <figure class="gallery-shot gallery-shot--video">
             <video autoplay muted loop playsinline preload="metadata" poster="assets/product-5.jpg">
-              <source src="assets/clip-2.mp4" type="video/mp4" />
+              <source src="assets/clip-1.mp4" type="video/mp4" />
             </video>
             <span class="gallery-shot-badge">GUUF in motion</span>
           </figure>
           <figure class="gallery-shot"><img src="assets/scroll pass/flyer-3.jpeg" alt="GUUF flyer" loading="lazy" decoding="async" /></figure>
           <figure class="gallery-shot"><img src="assets/scroll pass/flyer-4.jpeg" alt="GUUF flyer" loading="lazy" decoding="async" /></figure>
-          <figure class="gallery-shot"><img src="assets/scroll pass/flyer-5.jpeg" alt="GUUF flyer" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot"><img src="assets/scroll pass/flyer-5b.jpeg" alt="GUUF flyer" loading="lazy" decoding="async" /></figure>
           <figure class="gallery-shot"><img src="assets/scroll pass/flyer-6.jpeg" alt="GUUF flyer" loading="lazy" decoding="async" /></figure>
           <figure class="gallery-shot"><img src="assets/scroll pass/flyer-7.jpeg" alt="GUUF flyer" loading="lazy" decoding="async" /></figure>
           <figure class="gallery-shot"><img src="assets/scroll pass/flyer-8.jpeg" alt="GUUF flyer" loading="lazy" decoding="async" /></figure>
@@ -474,12 +528,12 @@
           <figure class="gallery-shot" aria-hidden="true"><img src="assets/scroll pass/flyer-2.jpeg" alt="" loading="lazy" decoding="async" /></figure>
           <figure class="gallery-shot gallery-shot--video" aria-hidden="true">
             <video autoplay muted loop playsinline preload="metadata" poster="assets/product-5.jpg">
-              <source src="assets/clip-2.mp4" type="video/mp4" />
+              <source src="assets/clip-1.mp4" type="video/mp4" />
             </video>
           </figure>
           <figure class="gallery-shot" aria-hidden="true"><img src="assets/scroll pass/flyer-3.jpeg" alt="" loading="lazy" decoding="async" /></figure>
           <figure class="gallery-shot" aria-hidden="true"><img src="assets/scroll pass/flyer-4.jpeg" alt="" loading="lazy" decoding="async" /></figure>
-          <figure class="gallery-shot" aria-hidden="true"><img src="assets/scroll pass/flyer-5.jpeg" alt="" loading="lazy" decoding="async" /></figure>
+          <figure class="gallery-shot" aria-hidden="true"><img src="assets/scroll pass/flyer-5b.jpeg" alt="" loading="lazy" decoding="async" /></figure>
           <figure class="gallery-shot" aria-hidden="true"><img src="assets/scroll pass/flyer-6.jpeg" alt="" loading="lazy" decoding="async" /></figure>
           <figure class="gallery-shot" aria-hidden="true"><img src="assets/scroll pass/flyer-7.jpeg" alt="" loading="lazy" decoding="async" /></figure>
           <figure class="gallery-shot" aria-hidden="true"><img src="assets/scroll pass/flyer-8.jpeg" alt="" loading="lazy" decoding="async" /></figure>
@@ -971,9 +1025,15 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="app.js?v=34"></script>
+  <script src="app.js?v=40"></script>
 </body>
 </html>
+
+
+
+
+
+
 
 
 

@@ -68,6 +68,7 @@
     setupVibeVideo();
     setupMotionVideos();
     setupGalleryAutoRefresh();
+    setupVibeCards();
 
     if (prefersReduced) {
       // Show everything without motion
@@ -980,6 +981,32 @@
         scrollTrigger: { trigger: grid, start: 'top 88%', once: true }
       });
     }
+  }
+
+  // --------------------------------------------------
+  // COLLECTION VIBE CARDS (interactive)
+  // --------------------------------------------------
+  function setupVibeCards() {
+    const cards = Array.from(document.querySelectorAll('.vibe-card'));
+    if (!cards.length) return;
+    function toggle(card) {
+      const was = card.classList.contains('is-picked');
+      cards.forEach(c => c.classList.remove('is-picked'));
+      if (!was) card.classList.add('is-picked');
+    }
+    cards.forEach(card => {
+      card.addEventListener('click', (e) => {
+        // ignore if clicking a link inside (none now, but safe)
+        if (e.target.closest('a')) return;
+        toggle(card);
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggle(card);
+        }
+      });
+    });
   }
 
   // --------------------------------------------------
