@@ -829,19 +829,11 @@
     }).join('');
   }
 
-  function buildPackageSwitchMarkup(basePrice, customPrice, activeEdition) {
+  function buildPackageSwitchMarkup(activeEdition) {
     const ed = activeEdition === 'custom' ? 'custom' : 'standard';
-    const stdP = basePrice || 'GHS 90';
-    const custP = customPrice || 'GHS 110';
     return `
-      <button class="pkg-opt${ed === 'standard' ? ' is-active' : ''}" type="button" data-edition="standard" aria-pressed="${ed === 'standard' ? 'true' : 'false'}">
-        <span class="pkg-opt-title">GUUF Logo</span>
-        <span class="pkg-opt-price">${escapeAttr(stdP)}</span>
-      </button>
-      <button class="pkg-opt${ed === 'custom' ? ' is-active' : ''}" type="button" data-edition="custom" aria-pressed="${ed === 'custom' ? 'true' : 'false'}">
-        <span class="pkg-opt-title">Your Design</span>
-        <span class="pkg-opt-price">${escapeAttr(custP)}</span>
-      </button>
+      <button class="pkg-opt${ed === 'standard' ? ' is-active' : ''}" type="button" data-edition="standard" aria-pressed="${ed === 'standard' ? 'true' : 'false'}">GUUF Logo</button>
+      <button class="pkg-opt${ed === 'custom' ? ' is-active' : ''}" type="button" data-edition="custom" aria-pressed="${ed === 'custom' ? 'true' : 'false'}">Custom +20</button>
     `;
   }
 
@@ -875,11 +867,6 @@
     const cardImg = card.querySelector('.product-card-media img, .g-card-media img, .waitlist-media img');
     const pkgBadge = card.querySelector('.card-pkg-badge');
     const priceEl = card.querySelector('.g-card-price, .waitlist-price, .product-card-price');
-    const noteEl = card.querySelector('.product-card-note, .waitlist-note');
-    const baseNote = noteEl ? noteEl.getAttribute('data-base-note') || noteEl.textContent : '';
-    if (noteEl && !noteEl.getAttribute('data-base-note')) {
-      noteEl.setAttribute('data-base-note', baseNote);
-    }
 
     let currentSize = (sizePills.find(p => p.classList.contains('is-active')) || sizePills[0])?.getAttribute('data-size') || 'M';
     let currentEdition = (pkgOpts.find(p => p.classList.contains('is-active')) || pkgOpts[0])?.getAttribute('data-edition') || 'standard';
@@ -906,16 +893,11 @@
         swapImageSmooth(cardImg, targetSrc);
       }
       if (pkgBadge) {
-        pkgBadge.textContent = isCustom ? 'Custom example \u00b7 Your design' : 'GUUF Logo \u00b7 Standard';
+        pkgBadge.textContent = 'Custom Preview';
         pkgBadge.classList.toggle('is-custom', isCustom);
       }
       if (priceEl && activePrice) {
         priceEl.textContent = activePrice;
-      }
-      if (noteEl && baseNote) {
-        noteEl.textContent = isCustom
-          ? 'Printed with your own design \u00b7 Tee + Cylinder'
-          : baseNote;
       }
       if (mediaBtn) {
         mediaBtn.setAttribute('data-size', currentSize);
@@ -925,10 +907,10 @@
         if (targetSrc) mediaBtn.setAttribute('data-lightbox', targetSrc);
       }
       if (orderBtn) {
-        const prefix = isPreorder
-          ? (isCustom ? 'Preorder Custom' : 'Preorder')
-          : (isCustom ? 'Order Custom' : 'Order');
-        orderBtn.textContent = `${prefix} \u00b7 ${activePrice}`;
+        const verb = isPreorder ? 'Preorder' : 'Order';
+        const editionName = isCustom ? 'Custom Design' : 'Standard';
+        orderBtn.textContent = `${verb} \u2192`;
+        orderBtn.setAttribute('aria-label', `${verb} ${itemName} (${editionName}, ${activePrice}, Size ${currentSize}) on WhatsApp`);
         orderBtn.setAttribute('href', guufWaLink(itemName, {
           size: currentSize,
           edition: currentEdition,
@@ -1003,13 +985,15 @@
       items.forEach((item) => {
         const cat = String(item.category || 'tshirt').toLowerCase();
         const titleText = item.title || nice((item.src || '').split('/').pop().replace(/\.[^.]+$/, ''));
-        const tag = item.tag || 'Batch 01';
         const sizes = Array.isArray(item.sizes) && item.sizes.length ? item.sizes : DEFAULT_SIZES;
         const defaultSize = sizes.includes('M') ? 'M' : sizes[0];
         const basePrice = item.price ? String(item.price).trim() : 'GHS 90';
         const customPrice = item.customPrice ? String(item.customPrice).trim() : 'GHS 110';
         const stdSrc = item.src || '';
         const customSrc = item.customSrc || stdSrc;
+        const swatchHtml = item.swatch
+          ? `<span class="product-card-swatch" style="--swatch:${escapeAttr(item.swatch)}" aria-hidden="true"></span>`
+          : '';
         const card = document.createElement('article');
         card.className = 'g-card';
         card.setAttribute('data-category', cat);
@@ -1029,27 +1013,28 @@
             data-preorder="false"
             aria-label="Open ${escapeAttr(titleText)}">
             <img src="${escapeAttr(stdSrc)}" alt="${escapeAttr(titleText)} tee and GUUF cylinder" loading="lazy" decoding="async" />
-            <span class="card-pkg-badge">GUUF Logo &middot; Standard</span>
+            <span class="card-pkg-badge">Custom Preview</span>
             <div class="g-card-overlay"><span class="g-card-view">Quick view</span></div>
           </button>
           <div class="g-card-info">
-            <div>
-              <p class="g-card-type">${escapeAttr(labelFor(cat))}</p>
+            <div class="g-card-name-row">
               <h2 class="g-card-name">${escapeAttr(titleText)}</h2>
+              ${swatchHtml}
             </div>
-            <div class="g-card-meta-right">
-              <span class="g-card-tag">${escapeAttr(tag)}</span>
-              <span class="g-card-price has-price">${escapeAttr(basePrice)}</span>
-            </div>
+            <span class="g-card-price has-price">${escapeAttr(basePrice)}</span>
           </div>
-          <div class="pkg-switch" role="group" aria-label="Select package for ${escapeAttr(titleText)}">
-            ${buildPackageSwitchMarkup(basePrice, customPrice, 'standard')}
-          </div>
-          <div class="g-card-footer">
-            <div class="size-pills" role="group" aria-label="Select size for ${escapeAttr(titleText)}">
-              ${buildSizePillsMarkup(sizes, defaultSize)}
+          <div class="card-tray">
+            <div class="card-tray-top">
+              <div class="pkg-switch" role="group" aria-label="Select package for ${escapeAttr(titleText)}">
+                ${buildPackageSwitchMarkup('standard')}
+              </div>
             </div>
-            <a class="g-card-order" href="${escapeAttr(waLink)}" target="_blank" rel="noopener noreferrer" aria-label="Order ${escapeAttr(titleText)} on WhatsApp">Order &middot; ${escapeAttr(basePrice)}</a>
+            <div class="card-tray-bottom">
+              <div class="size-pills" role="group" aria-label="Select size for ${escapeAttr(titleText)}">
+                ${buildSizePillsMarkup(sizes, defaultSize)}
+              </div>
+              <a class="g-card-order" href="${escapeAttr(waLink)}" target="_blank" rel="noopener noreferrer">Order &rarr;</a>
+            </div>
           </div>`;
         bindCardSelectors(card, titleText, false, { basePrice, customPrice, stdSrc, customSrc });
         grid.appendChild(card);
@@ -1165,24 +1150,25 @@
             aria-label="Preview ${escapeAttr(titleText)}">
             <img src="${escapeAttr(stdSrc)}" alt="${escapeAttr(titleText)}" loading="lazy" decoding="async" />
             <span class="waitlist-badge">${escapeAttr(tag)}</span>
-            <span class="card-pkg-badge">GUUF Logo &middot; Standard</span>
+            <span class="card-pkg-badge">Custom Preview</span>
             <div class="g-card-overlay"><span class="g-card-view">Quick view</span></div>
           </button>
           <div class="waitlist-info">
-            <div>
-              <h3 class="waitlist-name">${escapeAttr(titleText)}</h3>
-              <p class="waitlist-note">Preorder open</p>
-            </div>
+            <h3 class="waitlist-name">${escapeAttr(titleText)}</h3>
             <span class="waitlist-price">${escapeAttr(basePrice)}</span>
           </div>
-          <div class="pkg-switch" role="group" aria-label="Select package for ${escapeAttr(titleText)}">
-            ${buildPackageSwitchMarkup(basePrice, customPrice, 'standard')}
-          </div>
-          <div class="waitlist-footer">
-            <div class="size-pills" role="group" aria-label="Select size for ${escapeAttr(titleText)}">
-              ${buildSizePillsMarkup(sizes, defaultSize)}
+          <div class="card-tray">
+            <div class="card-tray-top">
+              <div class="pkg-switch" role="group" aria-label="Select package for ${escapeAttr(titleText)}">
+                ${buildPackageSwitchMarkup('standard')}
+              </div>
             </div>
-            <a class="waitlist-order" href="${escapeAttr(waLink)}" target="_blank" rel="noopener noreferrer" aria-label="Preorder ${escapeAttr(titleText)} on WhatsApp">Preorder &middot; ${escapeAttr(basePrice)}</a>
+            <div class="card-tray-bottom">
+              <div class="size-pills" role="group" aria-label="Select size for ${escapeAttr(titleText)}">
+                ${buildSizePillsMarkup(sizes, defaultSize)}
+              </div>
+              <a class="waitlist-order" href="${escapeAttr(waLink)}" target="_blank" rel="noopener noreferrer">Preorder &rarr;</a>
+            </div>
           </div>`;
         bindCardSelectors(card, titleText, true, { basePrice, customPrice, stdSrc, customSrc });
         grid.appendChild(card);
@@ -1236,17 +1222,13 @@
         const targetSrc = isCustom && customSrc ? customSrc : stdSrc;
         if (targetSrc) swapImageSmooth(lbImg, targetSrc);
         if (lbBadge) {
-          lbBadge.textContent = isCustom
-            ? 'Custom example \u00b7 Your design here'
-            : 'GUUF Logo \u00b7 Standard';
+          lbBadge.textContent = 'Custom Preview';
           lbBadge.classList.toggle('is-custom', isCustom);
         }
         if (lbPrice) lbPrice.textContent = activePrice;
         if (lbOrder) {
-          const verb = isPreorder
-            ? (isCustom ? 'Preorder Custom' : 'Preorder')
-            : (isCustom ? 'Order Custom' : 'Order');
-          lbOrder.textContent = `${verb} on WhatsApp \u00b7 ${activePrice}`;
+          const verb = isPreorder ? 'Preorder' : 'Order';
+          lbOrder.textContent = `${verb} on WhatsApp`;
           lbOrder.setAttribute('href', guufWaLink(title, {
             size: activeSize,
             edition: activeEdition,
@@ -1261,7 +1243,7 @@
       if (lbType) lbType.textContent = type;
 
       if (lbEdition) {
-        lbEdition.innerHTML = buildPackageSwitchMarkup(basePrice, customPrice, activeEdition);
+        lbEdition.innerHTML = buildPackageSwitchMarkup(activeEdition);
         lbEdition.querySelectorAll('.pkg-opt').forEach(pill => {
           pill.addEventListener('click', () => {
             activeEdition = pill.getAttribute('data-edition') === 'custom' ? 'custom' : 'standard';
