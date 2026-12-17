@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $folder = Join-Path $root "assets\clothing"
 $dataJs = Join-Path $folder "gallery-data.js"
@@ -20,7 +20,9 @@ if (Test-Path -LiteralPath $dataJson) {
 }
 
 $allowed = @(".jpg",".jpeg",".png",".webp",".gif",".avif")
-$files = Get-ChildItem -LiteralPath $folder -File | Where-Object { $allowed -contains $_.Extension.ToLower() } | Sort-Object Name
+$files = Get-ChildItem -LiteralPath $folder -File | Where-Object {
+  ($allowed -contains $_.Extension.ToLower()) -and ($_.Name -notmatch '(?i)^home[-_\s]?page')
+} | Sort-Object Name
 
 function Nice-Title($name) {
   $base = [System.IO.Path]::GetFileNameWithoutExtension($name)
@@ -73,12 +75,21 @@ foreach ($f in $files) {
     if ([string]::IsNullOrWhiteSpace($title)) { $title = [System.IO.Path]::GetFileNameWithoutExtension($f.Name) }
   }
 
-  $items += [ordered]@{
+  $item = [ordered]@{
     src = $src
     title = $title
     category = $category
     tag = $tag
   }
+  if ($existing.ContainsKey($src)) {
+    $prev = $existing[$src]
+    if ($prev.PSObject.Properties['customSrc'] -and $prev.customSrc) { $item['customSrc'] = [string]$prev.customSrc }
+    if ($prev.PSObject.Properties['swatch'] -and $prev.swatch) { $item['swatch'] = [string]$prev.swatch }
+    if ($prev.PSObject.Properties['sizes'] -and $prev.sizes) { $item['sizes'] = @($prev.sizes) }
+    if ($prev.PSObject.Properties['price'] -and $null -ne $prev.price) { $item['price'] = [string]$prev.price }
+    if ($prev.PSObject.Properties['customPrice'] -and $null -ne $prev.customPrice) { $item['customPrice'] = [string]$prev.customPrice }
+  }
+  $items += $item
 }
 
 $json = $items | ConvertTo-Json -Depth 5
@@ -109,10 +120,19 @@ foreach ($f in $wfiles) {
   $tag = "Coming soon"
   if ($existingW.ContainsKey($src)) {
     $prev = $existingW[$src]
+    if ($prev.PSObject.Properties['customSrc'] -and $prev.customSrc) { $witem['customSrc'] = [string]$prev.customSrc }
     if ($prev.title) { $title = [string]$prev.title }
     if ($prev.tag) { $tag = [string]$prev.tag }
   }
-  $witems += [ordered]@{ src = $src; title = $title; tag = $tag }
+  $witem = [ordered]@{ src = $src; title = $title; tag = $tag }
+  if ($existingW.ContainsKey($src)) {
+    $prev = $existingW[$src]
+    if ($prev.PSObject.Properties['customSrc'] -and $prev.customSrc) { $witem['customSrc'] = [string]$prev.customSrc }
+    if ($prev.PSObject.Properties['sizes'] -and $prev.sizes) { $witem['sizes'] = @($prev.sizes) }
+    if ($prev.PSObject.Properties['price'] -and $null -ne $prev.price) { $witem['price'] = [string]$prev.price }
+    if ($prev.PSObject.Properties['customPrice'] -and $null -ne $prev.customPrice) { $witem['customPrice'] = [string]$prev.customPrice }
+  }
+  $witems += $witem
 }
 $wjson = $witems | ConvertTo-Json -Depth 5
 if ($witems.Count -eq 1) { $wjson = "[$wjson]" }

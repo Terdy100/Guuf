@@ -1,10 +1,11 @@
-﻿/**
- * GUUF â€” Interactive behavior & animations
- * - Preloader
+/**
+ * GUUF — Interactive behavior & animations
+ * - Preloader (once per session)
  * - Navigation (scroll, hide/show, mobile)
  * - Hero entrance + tilt
  * - Scroll reveals (GSAP ScrollTrigger)
- * - Scroll-driven product spin (signature effect)
+ * - Scroll-driven showcase & color picker
+ * - Interactive size pills, lightbox & WhatsApp order links
  * - Parallax banner
  * - Footer year
  */
@@ -25,8 +26,24 @@
       return;
     }
 
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem('guuf_preloader_seen') === '1';
+    } catch (e) {}
+
+    if (seen) {
+      preloader.classList.add('is-hidden');
+      document.body.classList.remove('is-loading');
+      initSite();
+      return;
+    }
+
+    try {
+      sessionStorage.setItem('guuf_preloader_seen', '1');
+    } catch (e) {}
+
     let progress = 0;
-    const duration = prefersReduced ? 200 : 1900;
+    const duration = prefersReduced ? 150 : 850;
     const start = performance.now();
 
     function tick(now) {
@@ -45,7 +62,7 @@
           preloader.classList.add('is-hidden');
           document.body.classList.remove('is-loading');
           initSite();
-        }, prefersReduced ? 0 : 450);
+        }, prefersReduced ? 0 : 220);
       }
     }
 
@@ -65,10 +82,12 @@
     setupThickness();
     setupGallery();
     setupWaitlist();
+    setupLightbox();
     setupVibeVideo();
     setupMotionVideos();
     setupGalleryAutoRefresh();
-    setupVibeCards();
+    setupCollectionCards();
+    setupPackageCompare();
 
     if (prefersReduced) {
       // Show everything without motion
@@ -547,7 +566,7 @@
 
     function render(progress, animate) {
       const p = clamp(progress, 0, 1);
-      // No rotation/turning â€” just a calm lift and soft scale as you scroll
+      // No rotation/turning — just a calm lift and soft scale as you scroll
       const lift = prefersReduced ? 0 : Math.sin(p * Math.PI) * -10;
       const scale = 1 + (prefersReduced ? 0 : Math.sin(p * Math.PI) * 0.02);
 
@@ -600,7 +619,7 @@
     function idleFrame(ts) {
       if (!idleStart) idleStart = ts;
       const t = (ts - idleStart) / 1000;
-      // Gentle float only â€” no turning
+      // Gentle float only — no turning
       const bob = Math.sin(t * 0.8) * 5;
       card.style.transform = `translate3d(0, ${bob}px, 0) scale(1)`;
       if (shine) {
@@ -777,12 +796,182 @@
   }
 
   // --------------------------------------------------
-  // GALLERY (dynamic from assets/clothing/gallery-data.js)
+  // GALLERY & ORDER HELPERS
   // --------------------------------------------------
   const GUUF_WA_NUMBER = '233592812701';
-  function guufWaLink(itemName) {
-    const msg = `Hi GUUF, I want to order: ${itemName || ''}. Please confirm the available sizes, price, and delivery details.`;
+  const DEFAULT_SIZES = ['S', 'M', 'L', 'XL'];
+
+  function escapeAttr(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function guufWaLink(itemName, opts) {
+    const o = opts || {};
+    const size = o.size || 'M';
+    const edition = o.edition === 'custom' ? 'custom' : 'standard';
+    const editionLabel = edition === 'custom' ? 'Custom Design' : 'Standard';
+    const pricePart = o.price ? ` (${o.price})` : '';
+    let msg;
+    if (o.isPreorder) {
+      msg = `Hi GUUF, I'd like to preorder: ${itemName || ''} \u2014 ${editionLabel}${pricePart}, Size: ${size}. Please confirm drop date and MTN MoMo details.`;
+    } else if (edition === 'custom') {
+      msg = `Hi GUUF, I'd like to order: ${itemName || ''} \u2014 Custom Design${pricePart}, Size: ${size}. I'll send my custom design here. Paying via MTN MoMo \u2014 please confirm delivery details.`;
+    } else {
+      msg = `Hi GUUF, I'd like to order: ${itemName || ''} \u2014 ${editionLabel}${pricePart}, Size: ${size}. Paying via MTN MoMo \u2014 please confirm delivery details.`;
+    }
     return `https://wa.me/${GUUF_WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+  }
+
+  function buildSizePillsMarkup(sizes, activeSize) {
+    return sizes.map(sz => {
+      const active = sz === activeSize ? ' is-active' : '';
+      return `<button class="size-pill${active}" type="button" data-size="${escapeAttr(sz)}" aria-pressed="${sz === activeSize ? 'true' : 'false'}">${escapeAttr(sz)}</button>`;
+    }).join('');
+  }
+
+  function buildPackageSwitchMarkup(basePrice, customPrice, activeEdition) {
+    const ed = activeEdition === 'custom' ? 'custom' : 'standard';
+    const stdP = basePrice || 'GHS 90';
+    const custP = customPrice || 'GHS 110';
+    return `
+      <button class="pkg-opt${ed === 'standard' ? ' is-active' : ''}" type="button" data-edition="standard" aria-pressed="${ed === 'standard' ? 'true' : 'false'}">
+        <span class="pkg-opt-title">GUUF Logo</span>
+        <span class="pkg-opt-price">${escapeAttr(stdP)}</span>
+      </button>
+      <button class="pkg-opt${ed === 'custom' ? ' is-active' : ''}" type="button" data-edition="custom" aria-pressed="${ed === 'custom' ? 'true' : 'false'}">
+        <span class="pkg-opt-title">Your Design</span>
+        <span class="pkg-opt-price">${escapeAttr(custP)}</span>
+      </button>
+    `;
+  }
+
+  function swapImageSmooth(imgEl, nextSrc) {
+    if (!imgEl || !nextSrc) return;
+    if (imgEl.getAttribute('src') === nextSrc) return;
+    imgEl.classList.add('is-swapping');
+    const pre = new Image();
+    pre.onload = () => {
+      imgEl.setAttribute('src', nextSrc);
+      imgEl.classList.remove('is-swapping');
+    };
+    pre.onerror = () => {
+      imgEl.setAttribute('src', nextSrc);
+      imgEl.classList.remove('is-swapping');
+    };
+    pre.src = nextSrc;
+  }
+
+  function bindCardSelectors(card, itemName, isPreorder, config) {
+    const cfg = config || {};
+    const basePrice = cfg.basePrice || 'GHS 90';
+    const customPrice = cfg.customPrice || 'GHS 110';
+    const stdSrc = cfg.stdSrc || '';
+    const customSrc = cfg.customSrc || stdSrc;
+
+    const sizePills = Array.from(card.querySelectorAll('.size-pill'));
+    const pkgOpts = Array.from(card.querySelectorAll('.pkg-opt'));
+    const orderBtn = card.querySelector('.g-card-order, .waitlist-order, .product-card-order');
+    const mediaBtn = card.querySelector('[data-lightbox]');
+    const cardImg = card.querySelector('.product-card-media img, .g-card-media img, .waitlist-media img');
+    const pkgBadge = card.querySelector('.card-pkg-badge');
+    const priceEl = card.querySelector('.g-card-price, .waitlist-price, .product-card-price');
+    const noteEl = card.querySelector('.product-card-note, .waitlist-note');
+    const baseNote = noteEl ? noteEl.getAttribute('data-base-note') || noteEl.textContent : '';
+    if (noteEl && !noteEl.getAttribute('data-base-note')) {
+      noteEl.setAttribute('data-base-note', baseNote);
+    }
+
+    let currentSize = (sizePills.find(p => p.classList.contains('is-active')) || sizePills[0])?.getAttribute('data-size') || 'M';
+    let currentEdition = (pkgOpts.find(p => p.classList.contains('is-active')) || pkgOpts[0])?.getAttribute('data-edition') || 'standard';
+
+    // Preload alternate image on hover/focus for instant switching
+    if (customSrc && customSrc !== stdSrc) {
+      let preloaded = false;
+      const preloadAlt = () => {
+        if (preloaded) return;
+        preloaded = true;
+        const img = new Image();
+        img.src = customSrc;
+      };
+      card.addEventListener('pointerenter', preloadAlt, { once: true, passive: true });
+      card.addEventListener('focusin', preloadAlt, { once: true });
+    }
+
+    function sync() {
+      const isCustom = currentEdition === 'custom';
+      const activePrice = isCustom ? customPrice : basePrice;
+      const targetSrc = isCustom && customSrc ? customSrc : stdSrc;
+
+      if (cardImg && targetSrc) {
+        swapImageSmooth(cardImg, targetSrc);
+      }
+      if (pkgBadge) {
+        pkgBadge.textContent = isCustom ? 'Custom example \u00b7 Your design' : 'GUUF Logo \u00b7 Standard';
+        pkgBadge.classList.toggle('is-custom', isCustom);
+      }
+      if (priceEl && activePrice) {
+        priceEl.textContent = activePrice;
+      }
+      if (noteEl && baseNote) {
+        noteEl.textContent = isCustom
+          ? 'Printed with your own design \u00b7 Tee + Cylinder'
+          : baseNote;
+      }
+      if (mediaBtn) {
+        mediaBtn.setAttribute('data-size', currentSize);
+        mediaBtn.setAttribute('data-edition', currentEdition);
+        if (stdSrc) mediaBtn.setAttribute('data-std-src', stdSrc);
+        if (customSrc) mediaBtn.setAttribute('data-custom-src', customSrc);
+        if (targetSrc) mediaBtn.setAttribute('data-lightbox', targetSrc);
+      }
+      if (orderBtn) {
+        const prefix = isPreorder
+          ? (isCustom ? 'Preorder Custom' : 'Preorder')
+          : (isCustom ? 'Order Custom' : 'Order');
+        orderBtn.textContent = `${prefix} \u00b7 ${activePrice}`;
+        orderBtn.setAttribute('href', guufWaLink(itemName, {
+          size: currentSize,
+          edition: currentEdition,
+          price: activePrice,
+          isPreorder
+        }));
+      }
+    }
+
+    function setEdition(nextEd) {
+      currentEdition = nextEd === 'custom' ? 'custom' : 'standard';
+      pkgOpts.forEach(p => {
+        const match = p.getAttribute('data-edition') === currentEdition;
+        p.classList.toggle('is-active', match);
+        p.setAttribute('aria-pressed', match ? 'true' : 'false');
+      });
+      sync();
+    }
+
+    sizePills.forEach(pill => {
+      pill.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        currentSize = pill.getAttribute('data-size') || 'M';
+        sizePills.forEach(p => {
+          const match = p === pill;
+          p.classList.toggle('is-active', match);
+          p.setAttribute('aria-pressed', match ? 'true' : 'false');
+        });
+        sync();
+      });
+    });
+
+    pkgOpts.forEach(pill => {
+      pill.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setEdition(pill.getAttribute('data-edition'));
+      });
+    });
+
+    card.__setPackageEdition = setEdition;
+    sync();
   }
 
   function setupGallery() {
@@ -812,28 +1001,57 @@
     function render(items) {
       grid.innerHTML = '';
       items.forEach((item) => {
-        const cat = String(item.category || 'clothing').toLowerCase();
+        const cat = String(item.category || 'tshirt').toLowerCase();
         const titleText = item.title || nice((item.src || '').split('/').pop().replace(/\.[^.]+$/, ''));
-        const tag = item.tag || 'GUUF';
+        const tag = item.tag || 'Batch 01';
+        const sizes = Array.isArray(item.sizes) && item.sizes.length ? item.sizes : DEFAULT_SIZES;
+        const defaultSize = sizes.includes('M') ? 'M' : sizes[0];
+        const basePrice = item.price ? String(item.price).trim() : 'GHS 90';
+        const customPrice = item.customPrice ? String(item.customPrice).trim() : 'GHS 110';
+        const stdSrc = item.src || '';
+        const customSrc = item.customSrc || stdSrc;
         const card = document.createElement('article');
         card.className = 'g-card';
         card.setAttribute('data-category', cat);
-        const waLink = guufWaLink(titleText);
+        const waLink = guufWaLink(titleText, { size: defaultSize, edition: 'standard', price: basePrice, isPreorder: false });
         card.innerHTML = `
-          <button class="g-card-media" type="button" data-lightbox="${item.src}" data-title="${titleText.replace(/"/g,'&quot;')}" data-type="${labelFor(cat).replace(/"/g,'&quot;')}" aria-label="Open ${titleText.replace(/"/g,'&quot;')}">
-            <img src="${item.src}" alt="${titleText.replace(/"/g,'&quot;')}" loading="lazy" decoding="async" />
-            <div class="g-card-overlay"><span class="g-card-view">View</span></div>
+          <button class="g-card-media" type="button"
+            data-lightbox="${escapeAttr(stdSrc)}"
+            data-std-src="${escapeAttr(stdSrc)}"
+            data-custom-src="${escapeAttr(customSrc)}"
+            data-title="${escapeAttr(titleText)}"
+            data-type="${escapeAttr(labelFor(cat))}"
+            data-price="${escapeAttr(basePrice)}"
+            data-custom-price="${escapeAttr(customPrice)}"
+            data-edition="standard"
+            data-sizes="${escapeAttr(sizes.join(','))}"
+            data-size="${escapeAttr(defaultSize)}"
+            data-preorder="false"
+            aria-label="Open ${escapeAttr(titleText)}">
+            <img src="${escapeAttr(stdSrc)}" alt="${escapeAttr(titleText)} tee and GUUF cylinder" loading="lazy" decoding="async" />
+            <span class="card-pkg-badge">GUUF Logo &middot; Standard</span>
+            <div class="g-card-overlay"><span class="g-card-view">Quick view</span></div>
           </button>
           <div class="g-card-info">
             <div>
-              <p class="g-card-type">${labelFor(cat)}</p>
-              <h2 class="g-card-name">${titleText}</h2>
+              <p class="g-card-type">${escapeAttr(labelFor(cat))}</p>
+              <h2 class="g-card-name">${escapeAttr(titleText)}</h2>
             </div>
-            <div class="g-card-actions">
-              <span class="g-card-tag">${tag}</span>
-              <a class="g-card-order" href="${waLink}" target="_blank" rel="noopener noreferrer" aria-label="Order ${titleText.replace(/"/g,'&quot;')} on WhatsApp">Order</a>
+            <div class="g-card-meta-right">
+              <span class="g-card-tag">${escapeAttr(tag)}</span>
+              <span class="g-card-price has-price">${escapeAttr(basePrice)}</span>
             </div>
+          </div>
+          <div class="pkg-switch" role="group" aria-label="Select package for ${escapeAttr(titleText)}">
+            ${buildPackageSwitchMarkup(basePrice, customPrice, 'standard')}
+          </div>
+          <div class="g-card-footer">
+            <div class="size-pills" role="group" aria-label="Select size for ${escapeAttr(titleText)}">
+              ${buildSizePillsMarkup(sizes, defaultSize)}
+            </div>
+            <a class="g-card-order" href="${escapeAttr(waLink)}" target="_blank" rel="noopener noreferrer" aria-label="Order ${escapeAttr(titleText)} on WhatsApp">Order &middot; ${escapeAttr(basePrice)}</a>
           </div>`;
+        bindCardSelectors(card, titleText, false, { basePrice, customPrice, stdSrc, customSrc });
         grid.appendChild(card);
       });
       if (heroCount) heroCount.textContent = String(items.length);
@@ -843,7 +1061,7 @@
       if (!filtersWrap) return;
       const cats = [];
       items.forEach(item => {
-        const c = String(item.category || 'clothing').toLowerCase();
+        const c = String(item.category || 'tshirt').toLowerCase();
         if (!cats.includes(c)) cats.push(c);
       });
       if (activeFilter !== 'all' && !cats.includes(activeFilter)) activeFilter = 'all';
@@ -852,16 +1070,20 @@
       allBtn.className = 'g-filter' + (activeFilter === 'all' ? ' is-active' : '');
       allBtn.type = 'button';
       allBtn.setAttribute('data-filter', 'all');
-      allBtn.textContent = 'All';
+      allBtn.textContent = cats.length <= 1 ? 'All Batch 01' : 'All';
       filtersWrap.appendChild(allBtn);
-      cats.forEach(cat => {
-        const btn = document.createElement('button');
-        btn.className = 'g-filter' + (activeFilter === cat ? ' is-active' : '');
-        btn.type = 'button';
-        btn.setAttribute('data-filter', cat);
-        btn.textContent = labelFor(cat);
-        filtersWrap.appendChild(btn);
-      });
+
+      if (cats.length > 1) {
+        cats.forEach(cat => {
+          const btn = document.createElement('button');
+          btn.className = 'g-filter' + (activeFilter === cat ? ' is-active' : '');
+          btn.type = 'button';
+          btn.setAttribute('data-filter', cat);
+          btn.textContent = labelFor(cat);
+          filtersWrap.appendChild(btn);
+        });
+      }
+
       filtersWrap.querySelectorAll('.g-filter[data-filter]').forEach(btn => {
         btn.addEventListener('click', () => {
           activeFilter = btn.getAttribute('data-filter') || 'all';
@@ -893,39 +1115,6 @@
 
     renderAll();
 
-    // Lightbox (delegated)
-    const lightbox = document.getElementById('lightbox');
-    const lbImg = document.getElementById('lightboxImg');
-    const lbTitle = document.getElementById('lightboxTitle');
-    const lbType = document.getElementById('lightboxType');
-    const lbClose = document.getElementById('lightboxClose');
-    function openLightbox(src, t, ty) {
-      if (!lightbox || !lbImg) return;
-      lbImg.src = src;
-      lbImg.alt = t || 'GUUF product';
-      if (lbTitle) lbTitle.textContent = t || '';
-      if (lbType) lbType.textContent = ty || '';
-      lightbox.classList.add('is-open');
-      lightbox.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
-    }
-    function closeLightbox() {
-      if (!lightbox || !lbImg) return;
-      lightbox.classList.remove('is-open');
-      lightbox.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-      lbImg.src = '';
-    }
-    grid.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-lightbox]');
-      if (!btn) return;
-      openLightbox(btn.getAttribute('data-lightbox') || '', btn.getAttribute('data-title') || '', btn.getAttribute('data-type') || '');
-    });
-    if (lbClose) lbClose.addEventListener('click', closeLightbox);
-    if (lightbox) lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lightbox && lightbox.classList.contains('is-open')) closeLightbox(); });
-
-    // reveal
     if (!prefersReduced && window.gsap && window.ScrollTrigger) {
       gsap.fromTo(grid.children, { autoAlpha: 0, y: 36 }, {
         autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out',
@@ -933,7 +1122,7 @@
       });
     }
 
-    // Expose for auto-refresh
+    // Expose for local auto-refresh
     window.__GUUF_RENDER_GALLERY__ = renderAll;
   }
 
@@ -950,22 +1139,52 @@
       grid.innerHTML = '';
       data.forEach((item) => {
         const titleText = item.title || 'GUUF Item';
-        const tag = item.tag || 'Coming soon';
+        const tag = item.tag || 'Next drop';
+        const sizes = Array.isArray(item.sizes) && item.sizes.length ? item.sizes : DEFAULT_SIZES;
+        const defaultSize = sizes.includes('M') ? 'M' : sizes[0];
+        const basePrice = item.price ? String(item.price).trim() : 'GHS 100';
+        const customPrice = item.customPrice ? String(item.customPrice).trim() : 'GHS 120';
+        const stdSrc = item.src || '';
+        const customSrc = item.customSrc || stdSrc;
         const card = document.createElement('article');
         card.className = 'waitlist-card';
-        const waLink = guufWaLink(titleText);
+        const waLink = guufWaLink(titleText, { size: defaultSize, edition: 'standard', price: basePrice, isPreorder: true });
         card.innerHTML = `
-          <div class="waitlist-media">
-            <img src="${item.src}" alt="${titleText}" loading="lazy" decoding="async" />
-            <span class="waitlist-badge">${tag}</span>
-          </div>
+          <button class="waitlist-media" type="button"
+            data-lightbox="${escapeAttr(stdSrc)}"
+            data-std-src="${escapeAttr(stdSrc)}"
+            data-custom-src="${escapeAttr(customSrc)}"
+            data-title="${escapeAttr(titleText)}"
+            data-type="Next Drop"
+            data-price="${escapeAttr(basePrice)}"
+            data-custom-price="${escapeAttr(customPrice)}"
+            data-edition="standard"
+            data-sizes="${escapeAttr(sizes.join(','))}"
+            data-size="${escapeAttr(defaultSize)}"
+            data-preorder="true"
+            aria-label="Preview ${escapeAttr(titleText)}">
+            <img src="${escapeAttr(stdSrc)}" alt="${escapeAttr(titleText)}" loading="lazy" decoding="async" />
+            <span class="waitlist-badge">${escapeAttr(tag)}</span>
+            <span class="card-pkg-badge">GUUF Logo &middot; Standard</span>
+            <div class="g-card-overlay"><span class="g-card-view">Quick view</span></div>
+          </button>
           <div class="waitlist-info">
             <div>
-              <h3 class="waitlist-name">${titleText}</h3>
-              <p class="waitlist-note">Preorder available</p>
+              <h3 class="waitlist-name">${escapeAttr(titleText)}</h3>
+              <p class="waitlist-note">Preorder open</p>
             </div>
-            <a class="waitlist-order" href="${waLink}" target="_blank" rel="noopener noreferrer" aria-label="Preorder ${titleText.replace(/"/g,'&quot;')} on WhatsApp">Preorder</a>
+            <span class="waitlist-price">${escapeAttr(basePrice)}</span>
+          </div>
+          <div class="pkg-switch" role="group" aria-label="Select package for ${escapeAttr(titleText)}">
+            ${buildPackageSwitchMarkup(basePrice, customPrice, 'standard')}
+          </div>
+          <div class="waitlist-footer">
+            <div class="size-pills" role="group" aria-label="Select size for ${escapeAttr(titleText)}">
+              ${buildSizePillsMarkup(sizes, defaultSize)}
+            </div>
+            <a class="waitlist-order" href="${escapeAttr(waLink)}" target="_blank" rel="noopener noreferrer" aria-label="Preorder ${escapeAttr(titleText)} on WhatsApp">Preorder &middot; ${escapeAttr(basePrice)}</a>
           </div>`;
+        bindCardSelectors(card, titleText, true, { basePrice, customPrice, stdSrc, customSrc });
         grid.appendChild(card);
       });
       if (empty) empty.hidden = data.length !== 0;
@@ -974,7 +1193,6 @@
     renderAll();
     window.__GUUF_RENDER_WAITLIST__ = renderAll;
 
-    // reveal for dynamically added cards
     if (!prefersReduced && window.gsap && window.ScrollTrigger && grid.children.length) {
       gsap.fromTo(grid.children, { autoAlpha: 0, y: 36 }, {
         autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out',
@@ -984,27 +1202,173 @@
   }
 
   // --------------------------------------------------
-  // COLLECTION VIBE CARDS (interactive)
+  // SHARED LIGHTBOX (gallery + waitlist + homepage)
   // --------------------------------------------------
-  function setupVibeCards() {
-    const cards = Array.from(document.querySelectorAll('.vibe-card'));
-    if (!cards.length) return;
-    function toggle(card) {
-      const was = card.classList.contains('is-picked');
-      cards.forEach(c => c.classList.remove('is-picked'));
-      if (!was) card.classList.add('is-picked');
-    }
-    cards.forEach(card => {
-      card.addEventListener('click', (e) => {
-        // ignore if clicking a link inside (none now, but safe)
-        if (e.target.closest('a')) return;
-        toggle(card);
-      });
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          toggle(card);
+  function setupLightbox() {
+    const lightbox = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightboxImg');
+    const lbBadge = document.getElementById('lightboxBadge');
+    const lbTitle = document.getElementById('lightboxTitle');
+    const lbType = document.getElementById('lightboxType');
+    const lbPrice = document.getElementById('lightboxPrice');
+    const lbEdition = document.getElementById('lightboxEdition');
+    const lbSizes = document.getElementById('lightboxSizes');
+    const lbOrder = document.getElementById('lightboxOrder');
+    const lbClose = document.getElementById('lightboxClose');
+    if (!lightbox || !lbImg) return;
+
+    function openLightbox(trigger) {
+      const stdSrc = trigger.getAttribute('data-std-src') || trigger.getAttribute('data-lightbox') || '';
+      const customSrc = trigger.getAttribute('data-custom-src') || stdSrc;
+      const title = trigger.getAttribute('data-title') || 'GUUF';
+      const type = trigger.getAttribute('data-type') || '';
+      const basePrice = trigger.getAttribute('data-price') || 'GHS 90';
+      const customPrice = trigger.getAttribute('data-custom-price') || 'GHS 110';
+      const sizesRaw = trigger.getAttribute('data-sizes') || '';
+      const sizes = sizesRaw ? sizesRaw.split(',').map(s => s.trim()).filter(Boolean) : DEFAULT_SIZES;
+      let activeSize = trigger.getAttribute('data-size') || (sizes.includes('M') ? 'M' : sizes[0]);
+      let activeEdition = trigger.getAttribute('data-edition') === 'custom' ? 'custom' : 'standard';
+      const isPreorder = trigger.getAttribute('data-preorder') === 'true';
+
+      function syncModal() {
+        const isCustom = activeEdition === 'custom';
+        const activePrice = isCustom ? customPrice : basePrice;
+        const targetSrc = isCustom && customSrc ? customSrc : stdSrc;
+        if (targetSrc) swapImageSmooth(lbImg, targetSrc);
+        if (lbBadge) {
+          lbBadge.textContent = isCustom
+            ? 'Custom example \u00b7 Your design here'
+            : 'GUUF Logo \u00b7 Standard';
+          lbBadge.classList.toggle('is-custom', isCustom);
         }
+        if (lbPrice) lbPrice.textContent = activePrice;
+        if (lbOrder) {
+          const verb = isPreorder
+            ? (isCustom ? 'Preorder Custom' : 'Preorder')
+            : (isCustom ? 'Order Custom' : 'Order');
+          lbOrder.textContent = `${verb} on WhatsApp \u00b7 ${activePrice}`;
+          lbOrder.setAttribute('href', guufWaLink(title, {
+            size: activeSize,
+            edition: activeEdition,
+            price: activePrice,
+            isPreorder
+          }));
+        }
+      }
+
+      lbImg.alt = title;
+      if (lbTitle) lbTitle.textContent = title;
+      if (lbType) lbType.textContent = type;
+
+      if (lbEdition) {
+        lbEdition.innerHTML = buildPackageSwitchMarkup(basePrice, customPrice, activeEdition);
+        lbEdition.querySelectorAll('.pkg-opt').forEach(pill => {
+          pill.addEventListener('click', () => {
+            activeEdition = pill.getAttribute('data-edition') === 'custom' ? 'custom' : 'standard';
+            lbEdition.querySelectorAll('.pkg-opt').forEach(p => {
+              const match = p === pill;
+              p.classList.toggle('is-active', match);
+              p.setAttribute('aria-pressed', match ? 'true' : 'false');
+            });
+            syncModal();
+          });
+        });
+      }
+
+      if (lbSizes) {
+        lbSizes.innerHTML = buildSizePillsMarkup(sizes, activeSize);
+        lbSizes.querySelectorAll('.size-pill').forEach(pill => {
+          pill.addEventListener('click', () => {
+            activeSize = pill.getAttribute('data-size') || activeSize;
+            lbSizes.querySelectorAll('.size-pill').forEach(p => {
+              const match = p === pill;
+              p.classList.toggle('is-active', match);
+              p.setAttribute('aria-pressed', match ? 'true' : 'false');
+            });
+            syncModal();
+          });
+        });
+      }
+
+      syncModal();
+
+      lightbox.classList.add('is-open');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('is-open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      lbImg.src = '';
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-lightbox]');
+      if (!btn) return;
+      openLightbox(btn);
+    });
+
+    if (lbClose) lbClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lightbox.classList.contains('is-open')) closeLightbox();
+    });
+  }
+
+  // --------------------------------------------------
+  // HOMEPAGE COLLECTION CARDS (package + size picker -> WhatsApp order)
+  // --------------------------------------------------
+  function setupCollectionCards() {
+    const cards = Array.from(document.querySelectorAll('.collection-grid .product-card'));
+    if (!cards.length) return;
+    cards.forEach(card => {
+      const nameEl = card.querySelector('.product-card-name');
+      const mediaBtn = card.querySelector('[data-lightbox]');
+      const img = card.querySelector('.product-card-img');
+      const itemName = nameEl ? nameEl.textContent.trim() : 'GUUF Tee + Cylinder';
+      const basePrice = card.getAttribute('data-price') || 'GHS 90';
+      const customPrice = card.getAttribute('data-custom-price') || 'GHS 110';
+      const stdSrc = (mediaBtn && mediaBtn.getAttribute('data-std-src')) || (img && img.getAttribute('src')) || '';
+      const customSrc = (mediaBtn && mediaBtn.getAttribute('data-custom-src')) || stdSrc;
+      bindCardSelectors(card, itemName, false, { basePrice, customPrice, stdSrc, customSrc });
+    });
+  }
+
+  // --------------------------------------------------
+  // PACKAGE COMPARISON BAR (flip all cards Standard <-> Custom)
+  // --------------------------------------------------
+  function setupPackageCompare() {
+    const compareCards = Array.from(document.querySelectorAll('.pkg-compare-card[data-set-edition]'));
+    if (!compareCards.length) return;
+
+    function selectGlobalEdition(edition) {
+      const ed = edition === 'custom' ? 'custom' : 'standard';
+      compareCards.forEach(c => {
+        const match = c.getAttribute('data-set-edition') === ed;
+        c.classList.toggle('is-selected', match);
+        c.setAttribute('aria-pressed', match ? 'true' : 'false');
+        const actionEl = c.querySelector('.pkg-compare-action');
+        if (actionEl) {
+          if (c.getAttribute('data-set-edition') === 'standard') {
+            actionEl.textContent = match ? 'Showing Standard on all cards' : 'Preview all in Standard';
+          } else {
+            actionEl.textContent = match ? 'Showing Custom examples on all cards' : 'Preview Custom designs on all cards';
+          }
+        }
+      });
+
+      document.querySelectorAll('.collection-grid .product-card, #gGrid .g-card, #waitlistGrid .waitlist-card').forEach(card => {
+        if (typeof card.__setPackageEdition === 'function') {
+          card.__setPackageEdition(ed);
+        }
+      });
+    }
+
+    compareCards.forEach(card => {
+      card.addEventListener('click', () => {
+        selectGlobalEdition(card.getAttribute('data-set-edition'));
       });
     });
   }
@@ -1122,9 +1486,12 @@
   }
 
   // --------------------------------------------------
-  // AUTO-REFRESH GALLERY DATA (works when watch-gallery.bat is running)
+  // AUTO-REFRESH GALLERY DATA (local dev only, when watch-gallery.bat is running)
   // --------------------------------------------------
   function setupGalleryAutoRefresh() {
+    const isLocal = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '';
+    if (!isLocal) return;
+
     const hasGallery = !!document.getElementById('gGrid');
     const hasWaitlist = !!document.getElementById('waitlistGrid');
     if (!hasGallery && !hasWaitlist) return;
