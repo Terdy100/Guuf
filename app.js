@@ -83,11 +83,13 @@
     setupGallery();
     setupWaitlist();
     setupLightbox();
+    setupHeroVideo();
     setupVibeVideo();
     setupMotionVideos();
     setupGalleryAutoRefresh();
     setupCollectionCards();
     setupPackageCompare();
+    setupOrderPage();
 
     if (prefersReduced) {
       // Show everything without motion
@@ -311,12 +313,13 @@
     const actions = document.querySelector('.hero-actions');
     const proof = document.querySelector('.hero-proof');
     const picks = document.querySelector('.hero-picks');
+    const footerBar = document.querySelector('.hero-footer-bar');
     const visual = document.querySelector('.hero-visual-stage');
     const accentWord = document.querySelector('.hero-title-line--accent .hero-title-word');
 
     if (!window.gsap) {
       // Fallback: just show
-      [eyebrow, ...words, badge, lead, actions, proof, picks, visual].forEach(el => {
+      [eyebrow, ...words, badge, lead, actions, proof, picks, footerBar, visual].forEach(el => {
         if (!el) return;
         el.style.opacity = '1';
         el.style.transform = 'none';
@@ -326,33 +329,39 @@
     }
 
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    const fadeEls = [eyebrow, lead, actions, proof, picks, footerBar].filter(Boolean);
 
     // Set initial states
-    gsap.set([eyebrow, lead, actions, proof, picks], { autoAlpha: 0, y: 24 });
-    gsap.set(words, { yPercent: 120, autoAlpha: 0 });
-    gsap.set(badge, { autoAlpha: 0, scale: 0.6, rotation: -20 });
-    gsap.set(visual, { autoAlpha: 0, y: 60, scale: 0.96 });
+    if (fadeEls.length) gsap.set(fadeEls, { autoAlpha: 0, y: 24 });
+    if (words.length) gsap.set(words, { yPercent: 120, autoAlpha: 0 });
+    if (badge) gsap.set(badge, { autoAlpha: 0, scale: 0.6, rotation: -20 });
+    if (visual) gsap.set(visual, { autoAlpha: 0, y: 60, scale: 0.96 });
 
-    tl.to(eyebrow, { autoAlpha: 1, y: 0, duration: 0.8 }, 0.15)
-      .to(words, {
+    if (eyebrow) tl.to(eyebrow, { autoAlpha: 1, y: 0, duration: 0.8 }, 0.15);
+    if (words.length) {
+      tl.to(words, {
         yPercent: 0,
         autoAlpha: 1,
         duration: 1.1,
         stagger: 0.12,
         ease: 'power4.out'
-      }, 0.25)
-      .to(badge, {
+      }, 0.25);
+    }
+    if (badge) {
+      tl.to(badge, {
         autoAlpha: 1,
         scale: 1,
         rotation: 0,
         duration: 0.9,
         ease: 'back.out(1.6)'
-      }, 0.75)
-      .to(lead, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.75)
-      .to(actions, { autoAlpha: 1, y: 0, duration: 0.8 }, 0.95)
-      .to(proof, { autoAlpha: 1, y: 0, duration: 0.8 }, 1.05)
-      .to(picks, { autoAlpha: 1, y: 0, duration: 0.8 }, 1.15)
-      .to(visual, { autoAlpha: 1, y: 0, scale: 1, duration: 1.2, ease: 'power3.out' }, 0.35);
+      }, 0.75);
+    }
+    if (lead) tl.to(lead, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.75);
+    if (actions) tl.to(actions, { autoAlpha: 1, y: 0, duration: 0.8 }, 0.95);
+    if (proof) tl.to(proof, { autoAlpha: 1, y: 0, duration: 0.8 }, 1.05);
+    if (picks) tl.to(picks, { autoAlpha: 1, y: 0, duration: 0.8 }, 1.15);
+    if (footerBar) tl.to(footerBar, { autoAlpha: 1, y: 0, duration: 0.8 }, 1.05);
+    if (visual) tl.to(visual, { autoAlpha: 1, y: 0, scale: 1, duration: 1.2, ease: 'power3.out' }, 0.35);
 
     // Underline swipe
     if (accentWord) {
@@ -444,7 +453,7 @@
           ease: 'power3.out',
           scrollTrigger: {
             trigger: '.statement-title',
-            start: 'top 82%',
+            start: 'top 92%',
             once: true
           }
         }
@@ -805,6 +814,62 @@
     return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  function slugifyItem(str) {
+    return String(str || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
+  function parseGhsAmount(priceStr) {
+    const m = String(priceStr || '').match(/(\d+(?:\.\d+)?)/);
+    return m ? Number(m[1]) : 90;
+  }
+
+  function guufOrderPageLink(itemName, opts) {
+    const o = opts || {};
+    const params = new URLSearchParams();
+    params.set('item', slugifyItem(itemName || 'guuf-black'));
+    if (o.isPreorder) params.set('type', 'waitlist');
+    params.set('edition', o.edition === 'custom' ? 'custom' : 'standard');
+    params.set('size', o.size || 'M');
+    return `order.html?${params.toString()}`;
+  }
+
+  function guufDetailedWaLink(order) {
+    const o = order || {};
+    const isCustom = o.edition === 'custom';
+    const editionLabel = isCustom ? 'Custom Design' : 'Standard (GUUF Logo)';
+    const unitNum = parseGhsAmount(o.unitPrice);
+    const qty = Math.max(1, Number(o.qty) || 1);
+    const totalNum = unitNum * qty;
+    const totalText = `GHS ${Number.isInteger(totalNum) ? totalNum : totalNum.toFixed(2)}`;
+    const lines = [
+      o.isPreorder ? "Hi GUUF, I'd like to confirm a preorder:" : "Hi GUUF, I'd like to confirm my order:",
+      `Item: ${o.itemName || 'GUUF Tee + Cylinder'}`,
+      `Package: ${editionLabel} (${o.unitPrice || 'GHS 90'} each)`,
+      `Size: ${o.size || 'M'}`,
+      `Quantity: ${qty}`,
+      `Total: ${totalText}`
+    ];
+    if (isCustom) {
+      const note = String(o.customNote || '').trim();
+      lines.push(note ? `Custom Design: ${note}` : "Custom Design: I'll send my custom artwork here on WhatsApp");
+      if (o.customCylinder) {
+        lines.push('Cylinder Customization: Yes, please also customize my GUUF cylinder');
+      }
+    }
+    if (String(o.customerName || '').trim()) {
+      lines.push(`Name: ${String(o.customerName).trim()}`);
+    }
+    if (String(o.location || '').trim()) {
+      lines.push(`Delivery Location: ${String(o.location).trim()}`);
+    }
+    lines.push(`Payment: ${o.payment || 'MTN MoMo'}`);
+    lines.push(o.isPreorder ? 'Please confirm drop date, delivery & payment details.' : 'Please confirm availability, delivery & payment details.');
+    return `https://wa.me/${GUUF_WA_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+  }
+
   function guufWaLink(itemName, opts) {
     const o = opts || {};
     const size = o.size || 'M';
@@ -910,13 +975,14 @@
         const verb = isPreorder ? 'Preorder' : 'Order';
         const editionName = isCustom ? 'Custom Design' : 'Standard';
         orderBtn.textContent = `${verb} \u2192`;
-        orderBtn.setAttribute('aria-label', `${verb} ${itemName} (${editionName}, ${activePrice}, Size ${currentSize}) on WhatsApp`);
-        orderBtn.setAttribute('href', guufWaLink(itemName, {
+        orderBtn.setAttribute('aria-label', `${verb} ${itemName} (${editionName}, ${activePrice}, Size ${currentSize})`);
+        orderBtn.setAttribute('href', guufOrderPageLink(itemName, {
           size: currentSize,
           edition: currentEdition,
-          price: activePrice,
           isPreorder
         }));
+        orderBtn.removeAttribute('target');
+        orderBtn.removeAttribute('rel');
       }
     }
 
@@ -997,7 +1063,7 @@
         const card = document.createElement('article');
         card.className = 'g-card';
         card.setAttribute('data-category', cat);
-        const waLink = guufWaLink(titleText, { size: defaultSize, edition: 'standard', price: basePrice, isPreorder: false });
+        const orderUrl = guufOrderPageLink(titleText, { size: defaultSize, edition: 'standard', isPreorder: false });
         card.innerHTML = `
           <button class="g-card-media" type="button"
             data-lightbox="${escapeAttr(stdSrc)}"
@@ -1033,7 +1099,7 @@
               <div class="size-pills" role="group" aria-label="Select size for ${escapeAttr(titleText)}">
                 ${buildSizePillsMarkup(sizes, defaultSize)}
               </div>
-              <a class="g-card-order" href="${escapeAttr(waLink)}" target="_blank" rel="noopener noreferrer">Order &rarr;</a>
+              <a class="g-card-order" href="${escapeAttr(orderUrl)}">Order &rarr;</a>
             </div>
           </div>`;
         bindCardSelectors(card, titleText, false, { basePrice, customPrice, stdSrc, customSrc });
@@ -1133,7 +1199,7 @@
         const customSrc = item.customSrc || stdSrc;
         const card = document.createElement('article');
         card.className = 'waitlist-card';
-        const waLink = guufWaLink(titleText, { size: defaultSize, edition: 'standard', price: basePrice, isPreorder: true });
+        const orderUrl = guufOrderPageLink(titleText, { size: defaultSize, edition: 'standard', isPreorder: true });
         card.innerHTML = `
           <button class="waitlist-media" type="button"
             data-lightbox="${escapeAttr(stdSrc)}"
@@ -1167,7 +1233,7 @@
               <div class="size-pills" role="group" aria-label="Select size for ${escapeAttr(titleText)}">
                 ${buildSizePillsMarkup(sizes, defaultSize)}
               </div>
-              <a class="waitlist-order" href="${escapeAttr(waLink)}" target="_blank" rel="noopener noreferrer">Preorder &rarr;</a>
+              <a class="waitlist-order" href="${escapeAttr(orderUrl)}">Preorder &rarr;</a>
             </div>
           </div>`;
         bindCardSelectors(card, titleText, true, { basePrice, customPrice, stdSrc, customSrc });
@@ -1228,13 +1294,14 @@
         if (lbPrice) lbPrice.textContent = activePrice;
         if (lbOrder) {
           const verb = isPreorder ? 'Preorder' : 'Order';
-          lbOrder.textContent = `${verb} on WhatsApp`;
-          lbOrder.setAttribute('href', guufWaLink(title, {
+          lbOrder.textContent = `Continue to ${verb} \u2192`;
+          lbOrder.setAttribute('href', guufOrderPageLink(title, {
             size: activeSize,
             edition: activeEdition,
-            price: activePrice,
             isPreorder
           }));
+          lbOrder.removeAttribute('target');
+          lbOrder.removeAttribute('rel');
         }
       }
 
@@ -1356,6 +1423,359 @@
   }
 
   // --------------------------------------------------
+  // ORDER CONFIRMATION PAGE (order.html)
+  // --------------------------------------------------
+  function setupOrderPage() {
+    const panel = document.getElementById('orderPanel');
+    if (!panel) return;
+
+    const galleryItems = (Array.isArray(window.GUUF_GALLERY) ? window.GUUF_GALLERY : []).map(it => ({
+      title: it.title || 'GUUF Item',
+      slug: slugifyItem(it.title || ''),
+      src: it.src || '',
+      customSrc: it.customSrc || it.src || '',
+      price: it.price ? String(it.price).trim() : 'GHS 90',
+      customPrice: it.customPrice ? String(it.customPrice).trim() : 'GHS 110',
+      sizes: Array.isArray(it.sizes) && it.sizes.length ? it.sizes : DEFAULT_SIZES,
+      swatch: it.swatch || '',
+      tag: it.tag || 'Batch 01',
+      isPreorder: false
+    }));
+
+    const waitlistItems = (Array.isArray(window.GUUF_WAITLIST) ? window.GUUF_WAITLIST : []).map(it => ({
+      title: it.title || 'GUUF Waitlist Item',
+      slug: slugifyItem(it.title || ''),
+      src: it.src || '',
+      customSrc: it.customSrc || it.src || '',
+      price: it.price ? String(it.price).trim() : 'GHS 100',
+      customPrice: it.customPrice ? String(it.customPrice).trim() : 'GHS 120',
+      sizes: Array.isArray(it.sizes) && it.sizes.length ? it.sizes : DEFAULT_SIZES,
+      swatch: it.swatch || '',
+      tag: it.tag || 'Next drop',
+      isPreorder: true
+    }));
+
+    const allItems = galleryItems.concat(waitlistItems);
+    if (!allItems.length) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const reqSlug = slugifyItem(params.get('item') || '');
+    const reqType = String(params.get('type') || '').toLowerCase();
+    const reqEdition = params.get('edition') === 'custom' ? 'custom' : 'standard';
+    const reqSize = String(params.get('size') || 'M').toUpperCase();
+
+    let activeItem = allItems.find(it => it.slug === reqSlug && (reqType ? (reqType === 'waitlist') === it.isPreorder : true))
+      || allItems.find(it => it.slug === reqSlug)
+      || allItems[0];
+
+    let activeEdition = reqEdition;
+    let activeSize = activeItem.sizes.includes(reqSize)
+      ? reqSize
+      : (activeItem.sizes.includes('M') ? 'M' : activeItem.sizes[0]);
+    let qty = 1;
+    let payment = 'MTN MoMo';
+
+    const orderImg = document.getElementById('orderImg');
+    const orderPkgBadge = document.getElementById('orderPkgBadge');
+    const orderThumbStdImg = document.getElementById('orderThumbStdImg');
+    const orderThumbCustomImg = document.getElementById('orderThumbCustomImg');
+    const orderThumbStdPrice = document.getElementById('orderThumbStdPrice');
+    const orderThumbCustomPrice = document.getElementById('orderThumbCustomPrice');
+    const orderStatusPill = document.getElementById('orderStatusPill');
+    const orderEyebrow = document.getElementById('orderEyebrow');
+    const orderTitle = document.getElementById('orderTitle');
+    const orderUnitPrice = document.getElementById('orderUnitPrice');
+    const orderStdPrice = document.getElementById('orderStdPrice');
+    const orderCustomPrice = document.getElementById('orderCustomPrice');
+    const orderSizes = document.getElementById('orderSizes');
+    const orderQtyMinus = document.getElementById('orderQtyMinus');
+    const orderQtyPlus = document.getElementById('orderQtyPlus');
+    const orderQtyVal = document.getElementById('orderQtyVal');
+    const orderCustomBox = document.getElementById('orderCustomBox');
+    const orderCustomNote = document.getElementById('orderCustomNote');
+    const orderCustomCylinder = document.getElementById('orderCustomCylinder');
+    const orderName = document.getElementById('orderName');
+    const orderLocation = document.getElementById('orderLocation');
+    const orderPayment = document.getElementById('orderPayment');
+    const orderSummaryLine = document.getElementById('orderSummaryLine');
+    const orderTotalPrice = document.getElementById('orderTotalPrice');
+    const orderWaBtn = document.getElementById('orderWaBtn');
+    const orderColorways = document.getElementById('orderColorways');
+    const editionButtons = Array.from(document.querySelectorAll('[data-order-edition]'));
+
+    function renderSizes() {
+      if (!orderSizes) return;
+      orderSizes.innerHTML = activeItem.sizes.map(sz => {
+        const isActive = sz === activeSize;
+        return `<button class="order-size-btn${isActive ? ' is-active' : ''}" type="button" data-size="${escapeAttr(sz)}" aria-pressed="${isActive ? 'true' : 'false'}">${escapeAttr(sz)}</button>`;
+      }).join('');
+      orderSizes.querySelectorAll('.order-size-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeSize = btn.getAttribute('data-size') || activeSize;
+          orderSizes.querySelectorAll('.order-size-btn').forEach(b => {
+            const m = b === btn;
+            b.classList.toggle('is-active', m);
+            b.setAttribute('aria-pressed', m ? 'true' : 'false');
+          });
+          syncOrder();
+        });
+      });
+    }
+
+    function renderColorways() {
+      if (!orderColorways) return;
+      const group = activeItem.isPreorder ? waitlistItems : galleryItems;
+      orderColorways.innerHTML = group.map(it => {
+        const isActive = it.slug === activeItem.slug;
+        const swatch = it.swatch
+          ? `<span class="order-colorway-dot" style="background:${escapeAttr(it.swatch)}"></span>`
+          : '';
+        return `<button class="order-colorway-chip${isActive ? ' is-active' : ''}" type="button" data-slug="${escapeAttr(it.slug)}" aria-pressed="${isActive ? 'true' : 'false'}">${swatch}<span>${escapeAttr(it.title)}</span></button>`;
+      }).join('');
+      orderColorways.querySelectorAll('.order-colorway-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const nextSlug = chip.getAttribute('data-slug');
+          const found = group.find(x => x.slug === nextSlug);
+          if (!found || found.slug === activeItem.slug) return;
+          activeItem = found;
+          if (!activeItem.sizes.includes(activeSize)) {
+            activeSize = activeItem.sizes.includes('M') ? 'M' : activeItem.sizes[0];
+          }
+          renderColorways();
+          renderSizes();
+          syncOrder();
+        });
+      });
+    }
+
+    function syncOrder() {
+      const isCustom = activeEdition === 'custom';
+      const unitPrice = isCustom ? activeItem.customPrice : activeItem.price;
+      const targetSrc = isCustom ? activeItem.customSrc : activeItem.src;
+
+      if (orderImg && targetSrc) swapImageSmooth(orderImg, targetSrc);
+      if (orderImg) orderImg.alt = `${activeItem.title} (${isCustom ? 'Custom Design' : 'GUUF Logo'})`;
+      if (orderPkgBadge) orderPkgBadge.classList.toggle('is-custom', isCustom);
+
+      if (orderThumbStdImg && activeItem.src) orderThumbStdImg.src = activeItem.src;
+      if (orderThumbCustomImg && activeItem.customSrc) orderThumbCustomImg.src = activeItem.customSrc;
+      if (orderThumbStdPrice) orderThumbStdPrice.textContent = activeItem.price;
+      if (orderThumbCustomPrice) orderThumbCustomPrice.textContent = activeItem.customPrice;
+
+      if (orderStatusPill) {
+        orderStatusPill.textContent = activeItem.isPreorder ? `${activeItem.tag} \u00b7 Preorder` : 'Batch 01 \u00b7 In Stock';
+        orderStatusPill.classList.toggle('is-preorder', activeItem.isPreorder);
+      }
+      if (orderEyebrow) {
+        orderEyebrow.textContent = activeItem.isPreorder ? `${activeItem.tag} \u00b7 Preorder Tee + Cylinder` : 'Batch 01 \u00b7 Tee + Cylinder';
+      }
+      if (orderTitle) orderTitle.textContent = activeItem.title;
+      if (orderUnitPrice) orderUnitPrice.textContent = unitPrice;
+      if (orderStdPrice) orderStdPrice.textContent = activeItem.price;
+      if (orderCustomPrice) orderCustomPrice.textContent = activeItem.customPrice;
+
+      editionButtons.forEach(btn => {
+        const m = btn.getAttribute('data-order-edition') === activeEdition;
+        btn.classList.toggle('is-active', m);
+        btn.setAttribute('aria-pressed', m ? 'true' : 'false');
+      });
+
+      if (orderCustomBox) orderCustomBox.hidden = !isCustom;
+      if (orderQtyVal) orderQtyVal.textContent = String(qty);
+      if (orderQtyMinus) orderQtyMinus.disabled = qty <= 1;
+
+      const unitNum = parseGhsAmount(unitPrice);
+      const totalNum = unitNum * qty;
+      const totalFormatted = `GHS ${Number.isInteger(totalNum) ? totalNum : totalNum.toFixed(2)}`;
+      const pkgShort = isCustom ? 'Custom Design' : 'GUUF Logo';
+
+      if (orderSummaryLine) {
+        orderSummaryLine.textContent = `${qty} \u00d7 ${activeItem.title} \u00b7 ${pkgShort} \u00b7 Size ${activeSize}`;
+      }
+      if (orderTotalPrice) orderTotalPrice.textContent = totalFormatted;
+
+      if (orderWaBtn) {
+        const verb = activeItem.isPreorder ? 'Preorder' : 'Order';
+        orderWaBtn.textContent = `Confirm & ${verb} on WhatsApp \u2192`;
+        orderWaBtn.setAttribute('href', guufDetailedWaLink({
+          itemName: activeItem.title,
+          edition: activeEdition,
+          unitPrice,
+          size: activeSize,
+          qty,
+          customNote: orderCustomNote ? orderCustomNote.value : '',
+          customCylinder: orderCustomCylinder ? orderCustomCylinder.checked : false,
+          customerName: orderName ? orderName.value : '',
+          location: orderLocation ? orderLocation.value : '',
+          payment,
+          isPreorder: activeItem.isPreorder
+        }));
+      }
+
+      document.title = `GUUF \u2014 ${activeItem.isPreorder ? 'Preorder' : 'Order'} ${activeItem.title}`;
+      try {
+        const nextUrl = guufOrderPageLink(activeItem.title, {
+          size: activeSize,
+          edition: activeEdition,
+          isPreorder: activeItem.isPreorder
+        });
+        window.history.replaceState(null, '', nextUrl);
+      } catch (_) {}
+    }
+
+    editionButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeEdition = btn.getAttribute('data-order-edition') === 'custom' ? 'custom' : 'standard';
+        syncOrder();
+      });
+    });
+
+    if (orderQtyMinus) {
+      orderQtyMinus.addEventListener('click', () => {
+        if (qty > 1) {
+          qty -= 1;
+          syncOrder();
+        }
+      });
+    }
+    if (orderQtyPlus) {
+      orderQtyPlus.addEventListener('click', () => {
+        if (qty < 20) {
+          qty += 1;
+          syncOrder();
+        }
+      });
+    }
+
+    if (orderPayment) {
+      orderPayment.querySelectorAll('.order-pay-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          payment = btn.getAttribute('data-payment') || 'MTN MoMo';
+          orderPayment.querySelectorAll('.order-pay-btn').forEach(b => {
+            const m = b === btn;
+            b.classList.toggle('is-active', m);
+            b.setAttribute('aria-pressed', m ? 'true' : 'false');
+          });
+          syncOrder();
+        });
+      });
+    }
+
+    [orderCustomNote, orderName, orderLocation].forEach(input => {
+      if (input) input.addEventListener('input', syncOrder);
+    });
+    if (orderCustomCylinder) {
+      orderCustomCylinder.addEventListener('change', syncOrder);
+    }
+
+    renderColorways();
+    renderSizes();
+    syncOrder();
+  }
+
+  // --------------------------------------------------
+  // HERO BACKGROUND VIDEO (top section watch + sound)
+  // --------------------------------------------------
+  function setupHeroVideo() {
+    const hero = document.getElementById('hero');
+    const video = document.getElementById('heroBgVideo');
+    const watchBtn = document.getElementById('heroWatchBtn');
+    const watchLabel = document.getElementById('heroWatchLabel');
+    const soundBtn = document.getElementById('heroSoundBtn');
+    const soundLabel = document.getElementById('heroSoundLabel');
+    const exitBtn = document.getElementById('heroExitBtn');
+    if (!hero || !video) return;
+
+    function sync() {
+      const watching = hero.classList.contains('is-watching');
+      if (watchBtn) watchBtn.setAttribute('aria-pressed', watching ? 'true' : 'false');
+      if (watchLabel) watchLabel.textContent = watching ? 'Back to hero' : 'Watch film';
+      if (exitBtn) exitBtn.hidden = !watching;
+      if (soundBtn) {
+        soundBtn.setAttribute('aria-pressed', video.muted ? 'false' : 'true');
+        soundBtn.setAttribute('aria-label', video.muted ? 'Unmute video' : 'Mute video');
+      }
+      if (soundLabel) soundLabel.textContent = video.muted ? 'Sound off' : 'Sound on';
+    }
+
+    function enterWatch() {
+      const vibeSection = document.getElementById('vibe');
+      const vibeVideo = document.getElementById('vibeBannerVideo');
+      if (vibeSection && vibeSection.classList.contains('is-watching')) {
+        vibeSection.classList.remove('is-watching');
+        if (vibeVideo) {
+          vibeVideo.muted = true;
+          vibeVideo.controls = false;
+        }
+      }
+      document.querySelectorAll('.motion-video').forEach(v => { try { v.pause(); } catch (e) {} });
+      hero.classList.add('is-watching');
+      video.muted = false;
+      video.controls = true;
+      video.currentTime = 0;
+      const p = video.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+      sync();
+    }
+
+    function exitWatch() {
+      hero.classList.remove('is-watching');
+      video.muted = true;
+      video.controls = false;
+      video.loop = true;
+      const p = video.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+      sync();
+    }
+
+    if (watchBtn) {
+      watchBtn.addEventListener('click', () => {
+        if (hero.classList.contains('is-watching')) exitWatch();
+        else enterWatch();
+      });
+    }
+
+    if (exitBtn) {
+      exitBtn.addEventListener('click', exitWatch);
+    }
+
+    if (soundBtn) {
+      soundBtn.addEventListener('click', () => {
+        if (!hero.classList.contains('is-watching')) {
+          enterWatch();
+          return;
+        }
+        video.muted = !video.muted;
+        sync();
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && hero.classList.contains('is-watching')) exitWatch();
+    });
+
+    if ('IntersectionObserver' in window) {
+      const heroObserver = new IntersectionObserver((entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          if (video.paused && !hero.classList.contains('is-watching')) {
+            const p = video.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          }
+        } else if (!video.paused) {
+          if (hero.classList.contains('is-watching')) exitWatch();
+          video.pause();
+        }
+      }, { rootMargin: '200px 0px' });
+      heroObserver.observe(hero);
+    }
+
+    hero.__exitHeroWatch = exitWatch;
+    sync();
+  }
+
+  // --------------------------------------------------
   // VIBE VIDEO (homepage watch control)
   // --------------------------------------------------
   function setupVibeVideo() {
@@ -1387,6 +1807,10 @@
     }
 
     function enterWatch() {
+      const heroEl = document.getElementById('hero');
+      if (heroEl && typeof heroEl.__exitHeroWatch === 'function' && heroEl.classList.contains('is-watching')) {
+        heroEl.__exitHeroWatch();
+      }
       // pause other homepage videos
       document.querySelectorAll('.motion-video').forEach(v => { try { v.pause(); } catch (e) {} });
       section.classList.add('is-watching');
@@ -1447,6 +1871,22 @@
         setTimeout(() => { if (!section.classList.contains('is-watching')) enterWatch(); }, 450);
       });
     });
+
+    if ('IntersectionObserver' in window) {
+      const vibeObserver = new IntersectionObserver((entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          if (video.paused && !section.classList.contains('is-watching')) {
+            const p = video.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          }
+        } else if (!video.paused && !section.classList.contains('is-watching')) {
+          video.pause();
+        }
+      }, { rootMargin: '200px 0px' });
+      vibeObserver.observe(section);
+    }
 
     sync();
   }

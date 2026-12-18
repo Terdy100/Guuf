@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect x='14' y='14' width='100' height='100' rx='30' fill='%23D7FF5A'/%3E%3Cpath d='M64 42c-13.8 0-25 11.2-25 25s11.2 25 25 25c8.5 0 16-4.2 20.5-10.7' fill='none' stroke='%23161614' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M69 67h17v15' fill='none' stroke='%23161614' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='89' cy='45' r='4.5' fill='%23161614'/%3E%3C/svg%3E" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=45" />
+  <link rel="stylesheet" href="styles.css?v=51" />
 </head>
 <body class="gallery-page">
   <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
@@ -175,6 +175,87 @@
         <p class="g-empty" id="waitlistEmpty" hidden>No waitlist items yet.</p>
       </div>
     </section>
+
+    <!-- CONTACT / CTA -->
+    <section class="contact section" id="contact">
+      <div class="contact-logo-stamp" aria-hidden="true">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <path id="contactStampCircle" d="M 100,100 m -72,0 a 72,72 0 1,1 144,0 a 72,72 0 1,1 -144,0" />
+          </defs>
+          <circle cx="100" cy="100" r="92" fill="none" stroke="#161614" stroke-width="2" opacity="0.14"/>
+          <circle cx="100" cy="100" r="76" fill="none" stroke="#D7FF5A" stroke-width="1.5" opacity="0.35"/>
+          <path d="M100 72c-15.5 0-28 12.5-28 28s12.5 28 28 28c9.5 0 17.9-4.7 23-12" fill="none" stroke="#D7FF5A" stroke-width="7" stroke-linecap="round"/>
+          <path d="M106 100h18v17" fill="none" stroke="#D7FF5A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="131" cy="74" r="4.8" fill="#D7FF5A"/>
+          <text font-family="'DM Sans',sans-serif" font-size="12" font-weight="700" letter-spacing="7" fill="#161614" opacity="0.28">
+            <textPath href="#contactStampCircle" startOffset="24%">GUUF &bull; CARRY YOUR VIBE &bull; </textPath>
+          </text>
+        </svg>
+      </div>
+      <div class="contact-inner">
+        <div class="contact-copy">
+          <p class="eyebrow">
+            <span class="eyebrow-line"></span>
+            <span class="eyebrow-text">Get your GUUF</span>
+          </p>
+          <h2 class="section-title">
+            <span class="reveal-line"><span class="reveal-line-inner">Ready to</span></span>
+            <span class="reveal-line"><span class="reveal-line-inner">carry the <span class="text-coral">vibe?</span></span></span>
+          </h2>
+          <p class="section-lead reveal-fade">
+            Browse the catalogue, pick your colorway and size, then place your order. We&rsquo;ll confirm availability, price, and delivery with you on WhatsApp.
+          </p>
+          <div class="contact-channels reveal-fade">
+            <a class="contact-channel" href="#gallery" id="shopLink">
+              <span class="contact-channel-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2M3 8h18l-1 11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2L3 8Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 11a3 3 0 1 0 6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </span>
+              <span class="contact-channel-body">
+                <span class="contact-channel-label">Catalogue</span>
+                <span class="contact-channel-value">Browse Batch 01 &amp; waitlist drops</span>
+              </span>
+              <span class="contact-channel-arrow" aria-hidden="true">&nearr;</span>
+            </a>
+            <a class="contact-channel" href="https://wa.me/233592812701?text=Hi%20GUUF%2C%20I%20want%20to%20place%20an%20order.%0AItem%3A%20__%0ASize%3A%20__%0AColor%3A%20__%0ADelivery%20location%3A%20__%0APayment%3A%20MTN%20MoMo" target="_blank" rel="noopener noreferrer" id="whatsappLink">
+              <span class="contact-channel-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="contact-channel-body">
+                <span class="contact-channel-label">WhatsApp Order</span>
+                <span class="contact-channel-value">Fast sizing, Accra delivery &amp; MTN MoMo</span>
+              </span>
+              <span class="contact-channel-arrow" aria-hidden="true">&nearr;</span>
+            </a>
+            <a class="contact-channel" href="https://www.instagram.com/guuf.accra/" target="_blank" rel="noopener noreferrer" id="instagramLink">
+              <span class="contact-channel-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor"/></svg>
+              </span>
+              <span class="contact-channel-body">
+                <span class="contact-channel-label">Instagram &middot; @guuf.accra</span>
+                <span class="contact-channel-value">See the latest drops &amp; fits</span>
+              </span>
+              <span class="contact-channel-arrow" aria-hidden="true">&nearr;</span>
+            </a>
+          </div>
+          <p class="contact-note reveal-fade">
+            <span class="contact-note-dot"></span>
+            <span>How to order: pick an item from the catalogue, tap <strong>Order</strong>, and we&rsquo;ll confirm size, price, delivery &amp; <strong>MTN MoMo</strong> payment details on WhatsApp.</span>
+          </p>
+        </div>
+
+        <div class="contact-visual reveal-fade">
+          <div class="contact-visual-card">
+            <div class="contact-visual-glow" aria-hidden="true"></div>
+            <img src="assets/clothing/standard/guuf-brown-std.jpg" alt="GUUF Brown official logo tee and matching cylinder" class="contact-visual-img" loading="lazy" decoding="async" />
+            <div class="contact-visual-overlay">
+              <p class="contact-visual-kicker">ACCRA &middot; BATCH 01</p>
+              <p class="contact-visual-big">Carry<br/>your<br/><span class="text-lime">vibe.</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- LIGHTBOX -->
@@ -196,7 +277,7 @@
         <div class="lightbox-caption-actions">
           <div class="pkg-switch pkg-switch--dark" id="lightboxEdition" role="group" aria-label="Choose package"></div>
           <div class="size-pills size-pills--dark" id="lightboxSizes" role="group" aria-label="Choose size"></div>
-          <a class="lightbox-order" id="lightboxOrder" href="https://wa.me/233592812701" target="_blank" rel="noopener noreferrer">Order on WhatsApp</a>
+          <a class="lightbox-order" id="lightboxOrder" href="order.html">Continue to Order &rarr;</a>
         </div>
       </figcaption>
     </figure>
@@ -250,8 +331,8 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="assets/clothing/gallery-data.js?v=45"></script>
-  <script src="assets/clothing/waitlist/waitlist-data.js?v=45"></script>
-  <script src="app.js?v=45"></script>
+  <script src="assets/clothing/gallery-data.js?v=51"></script>
+  <script src="assets/clothing/waitlist/waitlist-data.js?v=51"></script>
+  <script src="app.js?v=52"></script>
 </body>
 </html>
