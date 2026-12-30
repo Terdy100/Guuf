@@ -87,8 +87,10 @@
     setupVibeVideo();
     setupMotionVideos();
     setupGalleryAutoRefresh();
-    setupCollectionCards();
+    setupCollectionShowcase();
     setupPackageCompare();
+    setupVelcroLab();
+    setupVelcroLineup();
     setupOrderPage();
 
     if (prefersReduced) {
@@ -833,13 +835,19 @@
     if (o.isPreorder) params.set('type', 'waitlist');
     params.set('edition', o.edition === 'custom' ? 'custom' : 'standard');
     params.set('size', o.size || 'M');
+    if (Array.isArray(o.patches) && o.patches.length) {
+      params.set('patches', o.patches.join(','));
+    }
     return `order.html?${params.toString()}`;
   }
 
   function guufDetailedWaLink(order) {
     const o = order || {};
     const isCustom = o.edition === 'custom';
-    const editionLabel = isCustom ? 'Custom Design' : 'Standard (GUUF Logo)';
+    const isVelcro = !!o.isVelcro;
+    const editionLabel = isVelcro
+      ? (isCustom ? 'Velcro Pack + Extra / Custom Patches' : 'Velcro Pack (3 patches included)')
+      : (isCustom ? 'Custom Design' : 'Standard (GUUF Logo)');
     const unitNum = parseGhsAmount(o.unitPrice);
     const qty = Math.max(1, Number(o.qty) || 1);
     const totalNum = unitNum * qty;
@@ -852,9 +860,16 @@
       `Quantity: ${qty}`,
       `Total: ${totalText}`
     ];
+    if (isVelcro && Array.isArray(o.patches) && o.patches.length) {
+      lines.push(`Velcro Patches (${o.patches.length}): ${o.patches.join(', ')}`);
+    }
     if (isCustom) {
       const note = String(o.customNote || '').trim();
-      lines.push(note ? `Custom Design: ${note}` : "Custom Design: I'll send my custom artwork here on WhatsApp");
+      if (isVelcro) {
+        lines.push(note ? `Extra / Custom Patch Request: ${note}` : "Extra / Custom Patch Request: I'll send my custom Velcro design here on WhatsApp");
+      } else {
+        lines.push(note ? `Custom Design: ${note}` : "Custom Design: I'll send my custom artwork here on WhatsApp");
+      }
       if (o.customCylinder) {
         lines.push('Cylinder Customization: Yes, please also customize my GUUF cylinder');
       }
@@ -1254,6 +1269,385 @@
   }
 
   // --------------------------------------------------
+  // VELCRO LAB (interactive removable patch customizer)
+  // --------------------------------------------------
+  function getVelcroItems() {
+    return Array.isArray(window.GUUF_VELCRO) ? window.GUUF_VELCRO.slice() : [];
+  }
+
+  function getVelcroPatches() {
+    return Array.isArray(window.GUUF_VELCRO_PATCHES) ? window.GUUF_VELCRO_PATCHES : [];
+  }
+
+  function velcroPatchName(id) {
+    const p = getVelcroPatches().find(x => x.id === id);
+    return p ? p.name : String(id || '').replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  }
+
+  function setupVelcroLab() {
+    const stage = document.getElementById('vlabStage');
+    if (!stage) return;
+
+    const items = getVelcroItems();
+    const patches = getVelcroPatches();
+    const img = document.getElementById('vlabImg');
+    const layer = document.getElementById('vlabPatchLayer');
+    const colorwaysEl = document.getElementById('vlabColorways');
+    const trayEl = document.getElementById('vlabPatchTray');
+    const sizesEl = document.getElementById('vlabSizes');
+    const colorNameEl = document.getElementById('vlabColorName');
+    const patchCountEl = document.getElementById('vlabPatchCount');
+    const statusEl = document.getElementById('vlabStatus');
+    const emptyHintEl = document.getElementById('vlabEmptyHint');
+    const summaryTitleEl = document.getElementById('vlabSummaryTitle');
+    const summaryEl = document.getElementById('vlabSummary');
+    const priceEl = document.getElementById('vlabPrice');
+    const orderLink = document.getElementById('vlabOrder');
+    const heroPatchCount = document.getElementById('vlabHeroPatchCount');
+    const peelAllBtn = document.getElementById('vlabPeelAll');
+    const resetBtn = document.getElementById('vlabReset');
+
+    if (!items.length || !layer || !trayEl || !colorwaysEl) return;
+
+    const MAX_PATCHES = 8;
+    const INCLUDED_PATCHES = 3;
+    // Positions are percentage coordinates over the shirt photo; the tee torso sits
+    // around x=45-85%, y=25-73% (there is a cylinder on the left of each photo).
+    const SLOTS = [
+      [55, 38], [74, 38],
+      [55, 53], [74, 53],
+      [64, 29], [64, 45], [64, 61], [64, 68]
+    ];
+    const params = new URLSearchParams(window.location.search);
+    const reqColor = String(params.get('color') || '').toLowerCase();
+    const reqPatches = String(params.get('patches') || '').split(',').map(s => s.trim()).filter(Boolean);
+    const validPatchIds = patches.map(p => p.id);
+    const defaultCombo = ['guuf-mark', 'star'].filter(id => validPatchIds.includes(id));
+
+    let activeItem = items.find(it =>
+      String(it.color || '').toLowerCase() === reqColor ||
+      slugifyItem(it.title || '') === slugifyItem(reqColor)
+    ) || items[0];
+    let activeSize = 'M';
+    let stuck = [];
+
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+    function setStatus(text) {
+      if (statusEl) statusEl.textContent = text;
+    }
+
+    function saveCombo() {
+      try {
+        sessionStorage.setItem('guufVelcroCombo', JSON.stringify({
+          color: activeItem.color || activeItem.title,
+          size: activeSize,
+          patches: stuck.map(s => s.id)
+        }));
+      } catch (e) {}
+    }
+
+    function syncSummary() {
+      const isExtra = stuck.length > INCLUDED_PATCHES;
+      const price = isExtra ? activeItem.customPrice : activeItem.price;
+      const names = stuck.map(s => velcroPatchName(s.id));
+      if (colorNameEl) colorNameEl.textContent = activeItem.title || 'Velcro Tee';
+      if (patchCountEl) patchCountEl.textContent = `${stuck.length} / ${MAX_PATCHES} patches`;
+      if (summaryTitleEl) summaryTitleEl.textContent = `${activeItem.title} \u00b7 Size ${activeSize}`;
+      if (summaryEl) {
+        summaryEl.textContent = names.length
+          ? `${names.length} patch${names.length === 1 ? '' : 'es'}: ${names.join(' \u00b7 ')}`
+          : 'No patches stuck yet';
+      }
+      if (priceEl) priceEl.textContent = price || 'GHS 120';
+      if (emptyHintEl) emptyHintEl.hidden = stuck.length > 0;
+      if (orderLink) {
+        orderLink.setAttribute('href', guufOrderPageLink(activeItem.title, {
+          size: activeSize,
+          edition: isExtra ? 'custom' : 'standard',
+          patches: stuck.map(s => s.id)
+        }));
+      }
+      saveCombo();
+    }
+
+    function peelPatch(index) {
+      const entry = stuck[index];
+      if (!entry) return;
+      const el = layer.querySelector(`.velcro-patch[data-index="${index}"]`);
+      if (el) {
+        el.classList.add('is-peeling');
+        setTimeout(() => {
+          stuck.splice(index, 1);
+          renderStuck();
+          setStatus(`Peeled off ${velcroPatchName(entry.id)}. Stick another design anytime.`);
+        }, prefersReduced ? 0 : 170);
+      } else {
+        stuck.splice(index, 1);
+        renderStuck();
+      }
+    }
+
+    function attachPatchHandlers(el, index) {
+      el.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        const rect = stage.getBoundingClientRect();
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origX = stuck[index].x;
+        const origY = stuck[index].y;
+        let moved = false;
+
+        function onMove(ev) {
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          if (!moved && Math.hypot(dx, dy) < 6) return;
+          moved = true;
+          el.classList.add('is-dragging');
+          stuck[index].x = clamp(origX + (dx / rect.width) * 100, 8, 92);
+          stuck[index].y = clamp(origY + (dy / rect.height) * 100, 8, 92);
+          el.style.left = stuck[index].x + '%';
+          el.style.top = stuck[index].y + '%';
+        }
+        function onUp() {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          el.classList.remove('is-dragging');
+          if (!moved) peelPatch(index);
+          else syncSummary();
+        }
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      });
+
+      el.addEventListener('keydown', (e) => {
+        const step = 3;
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Delete' || e.key === 'Backspace') {
+          e.preventDefault();
+          peelPatch(index);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          const entry = stuck[index];
+          if (!entry) return;
+          if (e.key === 'ArrowLeft') entry.x = clamp(entry.x - step, 8, 92);
+          if (e.key === 'ArrowRight') entry.x = clamp(entry.x + step, 8, 92);
+          if (e.key === 'ArrowUp') entry.y = clamp(entry.y - step, 8, 92);
+          if (e.key === 'ArrowDown') entry.y = clamp(entry.y + step, 8, 92);
+          el.style.left = entry.x + '%';
+          el.style.top = entry.y + '%';
+          syncSummary();
+        }
+      });
+    }
+
+    function renderStuck(animateIndex) {
+      layer.innerHTML = '';
+      stuck.forEach((entry, i) => {
+        const def = patches.find(p => p.id === entry.id);
+        if (!def) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'velcro-patch' + (def.shape === 'wide' ? ' velcro-patch--wide' : '');
+        btn.setAttribute('data-index', String(i));
+        btn.setAttribute('aria-label', `${def.name} Velcro patch — click to peel off, drag to move, arrow keys to nudge`);
+        btn.title = `${def.name} \u2014 tap to peel off, drag to move`;
+        btn.style.left = entry.x + '%';
+        btn.style.top = entry.y + '%';
+        btn.style.setProperty('--rot', (entry.rot || 0) + 'deg');
+        btn.innerHTML = def.svg + '<span class="velcro-patch-peel" aria-hidden="true">&times;</span>';
+        attachPatchHandlers(btn, i);
+        layer.appendChild(btn);
+        if (i === animateIndex && !prefersReduced) {
+          btn.classList.add('is-sticking');
+          setTimeout(() => btn.classList.remove('is-sticking'), 420);
+        }
+      });
+      syncSummary();
+    }
+
+    function renderColorways() {
+      colorwaysEl.innerHTML = '';
+      items.forEach((it) => {
+        const active = it === activeItem;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'vlab-color-btn' + (active ? ' is-active' : '');
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.setAttribute('aria-label', `Select ${it.title || it.color}`);
+        btn.innerHTML = `<img src="${escapeAttr(it.src)}" alt="" loading="lazy" decoding="async" />
+          <span class="vlab-color-dot" style="background:${escapeAttr(it.swatch || '#161614')}"></span>
+          <span class="vlab-color-label">${escapeAttr(it.color || it.title)}</span>`;
+        btn.addEventListener('click', () => {
+          if (it === activeItem) return;
+          activeItem = it;
+          if (img) {
+            img.alt = `${it.title} tee with removable Velcro patch designs`;
+            swapImageSmooth(img, it.src);
+          }
+          renderColorways();
+          syncSummary();
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('color', it.color || '');
+            window.history.replaceState(null, '', url.toString());
+          } catch (e) {}
+        });
+        colorwaysEl.appendChild(btn);
+      });
+    }
+
+    function renderTray() {
+      trayEl.innerHTML = '';
+      patches.forEach((def) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'vlab-tray-btn';
+        btn.setAttribute('aria-label', `Stick ${def.name} Velcro patch onto the shirt`);
+        btn.innerHTML = `<span class="vlab-tray-svg${def.shape === 'wide' ? ' is-wide' : ''}">${def.svg}</span>
+          <span class="vlab-tray-name">${escapeAttr(def.name)}</span>`;
+        btn.addEventListener('click', () => addPatch(def.id));
+        trayEl.appendChild(btn);
+      });
+    }
+
+    function addPatch(id) {
+      if (stuck.length >= MAX_PATCHES) {
+        setStatus(`Max ${MAX_PATCHES} patches on the preview \u2014 peel one off to make room.`);
+        return;
+      }
+      const slot = SLOTS[stuck.length % SLOTS.length];
+      const jitterX = stuck.length >= SLOTS.length ? ((stuck.length * 3) % 9) - 4 : 0;
+      const jitterY = stuck.length >= SLOTS.length ? ((stuck.length * 5) % 9) - 4 : 0;
+      stuck.push({
+        id,
+        x: clamp(slot[0] + jitterX, 10, 90),
+        y: clamp(slot[1] + jitterY, 10, 90),
+        rot: ((stuck.length * 7) % 15) - 7
+      });
+      renderStuck(stuck.length - 1);
+      const extra = stuck.length > INCLUDED_PATCHES;
+      setStatus(`Stuck ${velcroPatchName(id)}. ${extra ? '4+ patches \u2014 GHS 140 (extra / custom design).' : `${INCLUDED_PATCHES - stuck.length} included patch${INCLUDED_PATCHES - stuck.length === 1 ? '' : 'es'} left in the pack.`}`);
+    }
+
+    function applyCombo(ids) {
+      stuck = ids.slice(0, MAX_PATCHES).map((id, i) => {
+        const slot = SLOTS[i % SLOTS.length];
+        return { id, x: slot[0], y: slot[1], rot: ((i * 7) % 15) - 7 };
+      });
+      renderStuck();
+    }
+
+    if (heroPatchCount) heroPatchCount.textContent = String(patches.length);
+    renderColorways();
+    renderTray();
+    if (reqPatches.length) {
+      applyCombo(reqPatches.filter(id => validPatchIds.includes(id)));
+      setStatus('Your Velcro combo is loaded. Drag to move or tap a patch to peel it off.');
+    } else {
+      applyCombo(defaultCombo);
+      setStatus('3 patches included with every Velcro tee. Tap a design to stick it on, tap a patch here to peel it off.');
+    }
+
+    if (sizesEl) {
+      sizesEl.querySelectorAll('.size-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          activeSize = pill.getAttribute('data-size') || 'M';
+          sizesEl.querySelectorAll('.size-pill').forEach(p => {
+            const match = p === pill;
+            p.classList.toggle('is-active', match);
+            p.setAttribute('aria-pressed', match ? 'true' : 'false');
+          });
+          syncSummary();
+        });
+      });
+    }
+
+    if (peelAllBtn) {
+      peelAllBtn.addEventListener('click', () => {
+        stuck = [];
+        renderStuck();
+        setStatus('All patches peeled off. Your shirt is a clean slate \u2014 stick a new design anytime.');
+      });
+    }
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        applyCombo(defaultCombo);
+        setStatus('Combo reset to the starter Velcro patches.');
+      });
+    }
+  }
+
+  // --------------------------------------------------
+  // VELCRO LINEUP (gallery cards for all Velcro colorways)
+  // --------------------------------------------------
+  function setupVelcroLineup() {
+    const grid = document.getElementById('velcroGrid');
+    if (!grid) return;
+
+    const items = getVelcroItems();
+    const count = document.getElementById('velcroGridCount');
+    grid.innerHTML = '';
+    items.forEach((item) => {
+      const titleText = item.title || 'GUUF Velcro Tee';
+      const src = item.src || '';
+      const sizes = Array.isArray(item.sizes) && item.sizes.length ? item.sizes : DEFAULT_SIZES;
+      const defaultSize = sizes.includes('M') ? 'M' : sizes[0];
+      const basePrice = item.price || 'GHS 120';
+      const customPrice = item.customPrice || 'GHS 140';
+      const labUrl = `velcro.html?color=${encodeURIComponent(item.color || titleText)}`;
+      const orderUrl = guufOrderPageLink(titleText, { size: defaultSize, edition: 'standard' });
+      const card = document.createElement('article');
+      card.className = 'g-card velcro-line-card';
+      card.innerHTML = `
+        <button class="g-card-media" type="button"
+          data-lightbox="${escapeAttr(src)}"
+          data-std-src="${escapeAttr(src)}"
+          data-custom-src="${escapeAttr(src)}"
+          data-title="${escapeAttr(titleText)}"
+          data-type="Velcro Tee"
+          data-price="${escapeAttr(basePrice)}"
+          data-custom-price="${escapeAttr(customPrice)}"
+          data-edition="standard"
+          data-sizes="${escapeAttr(sizes.join(','))}"
+          data-size="${escapeAttr(defaultSize)}"
+          data-preorder="false"
+          aria-label="Preview ${escapeAttr(titleText)}">
+          <img src="${escapeAttr(src)}" alt="${escapeAttr(titleText)} with removable Velcro patch designs" loading="lazy" decoding="async" />
+          <span class="waitlist-badge">Velcro Drop</span>
+          <div class="g-card-overlay"><span class="g-card-view">Quick view</span></div>
+        </button>
+        <div class="g-card-info">
+          <div class="g-card-name-row">
+            <h2 class="g-card-name">${escapeAttr(titleText)}</h2>
+            ${item.swatch ? `<span class="product-card-swatch" style="--swatch:${escapeAttr(item.swatch)}" aria-hidden="true"></span>` : ''}
+          </div>
+          <span class="g-card-price has-price">${escapeAttr(basePrice)}</span>
+        </div>
+        <div class="card-tray">
+          <div class="card-tray-top">
+            <a class="vlab-card-lab" href="${escapeAttr(labUrl)}">Customize in Velcro Lab &rarr;</a>
+          </div>
+          <div class="card-tray-bottom">
+            <div class="size-pills" role="group" aria-label="Select size for ${escapeAttr(titleText)}">
+              ${buildSizePillsMarkup(sizes, defaultSize)}
+            </div>
+            <a class="g-card-order" href="${escapeAttr(orderUrl)}">Order &rarr;</a>
+          </div>
+        </div>`;
+      bindCardSelectors(card, titleText, false, { basePrice, customPrice, stdSrc: src, customSrc: src });
+      grid.appendChild(card);
+    });
+    if (count) count.textContent = String(items.length);
+    window.__GUUF_RENDER_VELCRO__ = () => {
+      if (document.getElementById('vlabStage')) setupVelcroLab();
+      setupVelcroLineup();
+    };
+  }
+
+  // --------------------------------------------------
   // SHARED LIGHTBOX (gallery + waitlist + homepage)
   // --------------------------------------------------
   function setupLightbox() {
@@ -1367,22 +1761,126 @@
   }
 
   // --------------------------------------------------
-  // HOMEPAGE COLLECTION CARDS (package + size picker -> WhatsApp order)
+  // HOMEPAGE BATCH 01 SHOWCASE (main view + clickable colorway thumbs)
   // --------------------------------------------------
-  function setupCollectionCards() {
-    const cards = Array.from(document.querySelectorAll('.collection-grid .product-card'));
-    if (!cards.length) return;
-    cards.forEach(card => {
-      const nameEl = card.querySelector('.product-card-name');
-      const mediaBtn = card.querySelector('[data-lightbox]');
-      const img = card.querySelector('.product-card-img');
-      const itemName = nameEl ? nameEl.textContent.trim() : 'GUUF Tee + Cylinder';
-      const basePrice = card.getAttribute('data-price') || 'GHS 90';
-      const customPrice = card.getAttribute('data-custom-price') || 'GHS 110';
-      const stdSrc = (mediaBtn && mediaBtn.getAttribute('data-std-src')) || (img && img.getAttribute('src')) || '';
-      const customSrc = (mediaBtn && mediaBtn.getAttribute('data-custom-src')) || stdSrc;
-      bindCardSelectors(card, itemName, false, { basePrice, customPrice, stdSrc, customSrc });
+  function setupCollectionShowcase() {
+    const root = document.getElementById('collectionShowcase');
+    if (!root) return;
+
+    const thumbs = Array.from(root.querySelectorAll('.collection-thumb'));
+    const mediaBtn = root.querySelector('#collectionMainMedia');
+    const img = root.querySelector('#collectionImg');
+    const nameEl = root.querySelector('#collectionName');
+    const noteEl = root.querySelector('#collectionNote');
+    const priceEl = root.querySelector('#collectionPrice');
+    const editionNoteEl = root.querySelector('#collectionEditionNote');
+    const swatchEl = root.querySelector('#collectionSwatch');
+    const indexEl = root.querySelector('#collectionIndex');
+    const countEl = root.querySelector('#collectionCount');
+    const badgeEl = root.querySelector('#collectionBadge');
+    const pkgOpts = Array.from(root.querySelectorAll('#collectionPkgSwitch .pkg-opt'));
+    const sizePills = Array.from(root.querySelectorAll('#collectionSizes .size-pill'));
+    const orderLink = root.querySelector('#collectionOrder');
+    if (!thumbs.length || !mediaBtn) return;
+
+    let activeIndex = Math.max(0, thumbs.findIndex(t => t.classList.contains('is-active')));
+    let activeEdition = 'standard';
+    let activeSize = 'M';
+
+    function render() {
+      const thumb = thumbs[activeIndex];
+      const title = thumb.getAttribute('data-title') || 'GUUF Tee';
+      const short = thumb.getAttribute('data-short') || title;
+      const stdSrc = thumb.getAttribute('data-std-src') || '';
+      const customSrc = thumb.getAttribute('data-custom-src') || stdSrc;
+      const alt = thumb.getAttribute('data-alt') || title;
+      const swatch = thumb.getAttribute('data-swatch') || '#161614';
+      const isCustom = activeEdition === 'custom';
+      const targetSrc = isCustom && customSrc ? customSrc : stdSrc;
+      const price = isCustom ? 'GHS 110' : 'GHS 90';
+      const num = String(activeIndex + 1).padStart(2, '0');
+
+      if (img) {
+        swapImageSmooth(img, targetSrc);
+        img.alt = alt;
+      }
+      if (nameEl) nameEl.textContent = title;
+      if (noteEl) noteEl.textContent = 'Heavyweight tee + matching reusable ' + short.toLowerCase() + ' cylinder.';
+      if (priceEl) priceEl.textContent = price;
+      if (editionNoteEl) editionNoteEl.textContent = isCustom ? 'Your Own Design Printed' : 'Official GUUF Logo Tee';
+      if (swatchEl) {
+        swatchEl.style.setProperty('--swatch', swatch);
+        swatchEl.setAttribute('aria-label', short + ' colorway');
+      }
+      if (indexEl) indexEl.textContent = num;
+      if (countEl) countEl.textContent = num + ' / ' + String(thumbs.length).padStart(2, '0');
+      if (badgeEl) badgeEl.classList.toggle('is-custom', isCustom);
+
+      mediaBtn.setAttribute('data-lightbox', targetSrc);
+      mediaBtn.setAttribute('data-std-src', stdSrc);
+      mediaBtn.setAttribute('data-custom-src', customSrc);
+      mediaBtn.setAttribute('data-title', title);
+      mediaBtn.setAttribute('data-type', 'Batch 01 Tee + Cylinder');
+      mediaBtn.setAttribute('data-price', 'GHS 90');
+      mediaBtn.setAttribute('data-custom-price', 'GHS 110');
+      mediaBtn.setAttribute('data-edition', activeEdition);
+      mediaBtn.setAttribute('data-size', activeSize);
+      mediaBtn.setAttribute('data-sizes', 'S,M,L,XL');
+      mediaBtn.setAttribute('data-preorder', 'false');
+      mediaBtn.setAttribute('aria-label', 'Preview ' + title);
+
+      pkgOpts.forEach(p => {
+        const match = p.getAttribute('data-edition') === activeEdition;
+        p.classList.toggle('is-active', match);
+        p.setAttribute('aria-pressed', match ? 'true' : 'false');
+      });
+      sizePills.forEach(p => {
+        const match = p.getAttribute('data-size') === activeSize;
+        p.classList.toggle('is-active', match);
+        p.setAttribute('aria-pressed', match ? 'true' : 'false');
+      });
+      thumbs.forEach((t, i) => {
+        const match = i === activeIndex;
+        t.classList.toggle('is-active', match);
+        t.setAttribute('aria-pressed', match ? 'true' : 'false');
+      });
+
+      if (orderLink) {
+        orderLink.textContent = 'Order \u2192';
+        orderLink.setAttribute('aria-label', 'Order ' + title + ' (' + (isCustom ? 'Custom Design' : 'Standard') + ', ' + price + ', Size ' + activeSize + ')');
+        orderLink.setAttribute('href', guufOrderPageLink(title, {
+          size: activeSize,
+          edition: activeEdition,
+          isPreorder: false
+        }));
+      }
+    }
+
+    function setEdition(nextEd) {
+      activeEdition = nextEd === 'custom' ? 'custom' : 'standard';
+      render();
+      document.dispatchEvent(new CustomEvent('guuf:edition', { detail: { edition: activeEdition } }));
+    }
+
+    thumbs.forEach((thumb, i) => {
+      thumb.addEventListener('click', () => {
+        activeIndex = i;
+        const thumbStd = thumb.getAttribute('data-std-src');
+        const thumbCustom = thumb.getAttribute('data-custom-src');
+        if (thumbStd) { const pre = new Image(); pre.src = thumbStd; }
+        if (thumbCustom) { const pre2 = new Image(); pre2.src = thumbCustom; }
+        render();
+      });
     });
+
+    pkgOpts.forEach(p => p.addEventListener('click', () => setEdition(p.getAttribute('data-edition'))));
+    sizePills.forEach(p => p.addEventListener('click', () => {
+      activeSize = p.getAttribute('data-size') || 'M';
+      render();
+    }));
+
+    mediaBtn.__setPackageEdition = setEdition;
+    render();
   }
 
   // --------------------------------------------------
@@ -1403,12 +1901,12 @@
           if (c.getAttribute('data-set-edition') === 'standard') {
             actionEl.textContent = match ? 'Showing Standard on all cards' : 'Preview all in Standard';
           } else {
-            actionEl.textContent = match ? 'Showing Custom examples on all cards' : 'Preview Custom designs on all cards';
+            actionEl.textContent = match ? 'Showing Custom on all colorways' : 'Preview Custom on all colorways';
           }
         }
       });
 
-      document.querySelectorAll('.collection-grid .product-card, #gGrid .g-card, #waitlistGrid .waitlist-card').forEach(card => {
+      document.querySelectorAll('#collectionMainMedia, .collection-grid .product-card, #gGrid .g-card, #waitlistGrid .waitlist-card').forEach(card => {
         if (typeof card.__setPackageEdition === 'function') {
           card.__setPackageEdition(ed);
         }
@@ -1418,6 +1916,25 @@
     compareCards.forEach(card => {
       card.addEventListener('click', () => {
         selectGlobalEdition(card.getAttribute('data-set-edition'));
+      });
+    });
+
+    document.querySelectorAll('[data-activate-custom]').forEach(link => {
+      link.addEventListener('click', () => selectGlobalEdition('custom'));
+    });
+
+    document.addEventListener('guuf:edition', (e) => {
+      const ed = e.detail && e.detail.edition === 'custom' ? 'custom' : 'standard';
+      compareCards.forEach(c => {
+        const match = c.getAttribute('data-set-edition') === ed;
+        c.classList.toggle('is-selected', match);
+        c.setAttribute('aria-pressed', match ? 'true' : 'false');
+        const actionEl = c.querySelector('.pkg-compare-action');
+        if (actionEl) {
+          actionEl.textContent = match
+            ? (ed === 'standard' ? 'Showing Standard on all cards' : 'Showing Custom on all colorways')
+            : (c.getAttribute('data-set-edition') === 'standard' ? 'Preview all in Standard' : 'Preview Custom on all colorways');
+        }
       });
     });
   }
@@ -1455,7 +1972,22 @@
       isPreorder: true
     }));
 
-    const allItems = galleryItems.concat(waitlistItems);
+    const velcroItems = getVelcroItems().map(it => ({
+      title: it.title || 'GUUF Velcro Tee',
+      color: it.color || it.title || 'Velcro',
+      slug: slugifyItem(it.title || ''),
+      src: it.src || '',
+      customSrc: it.customSrc || it.src || '',
+      price: it.price ? String(it.price).trim() : 'GHS 120',
+      customPrice: it.customPrice ? String(it.customPrice).trim() : 'GHS 140',
+      sizes: Array.isArray(it.sizes) && it.sizes.length ? it.sizes : DEFAULT_SIZES,
+      swatch: it.swatch || '',
+      tag: it.tag || 'Velcro Drop',
+      isPreorder: false,
+      isVelcro: true
+    }));
+
+    const allItems = galleryItems.concat(velcroItems, waitlistItems);
     if (!allItems.length) return;
 
     const params = new URLSearchParams(window.location.search);
@@ -1463,6 +1995,7 @@
     const reqType = String(params.get('type') || '').toLowerCase();
     const reqEdition = params.get('edition') === 'custom' ? 'custom' : 'standard';
     const reqSize = String(params.get('size') || 'M').toUpperCase();
+    let activePatches = String(params.get('patches') || '').split(',').map(s => s.trim()).filter(Boolean);
 
     let activeItem = allItems.find(it => it.slug === reqSlug && (reqType ? (reqType === 'waitlist') === it.isPreorder : true))
       || allItems.find(it => it.slug === reqSlug)
@@ -1483,8 +2016,15 @@
     const orderThumbCustomPrice = document.getElementById('orderThumbCustomPrice');
     const orderStatusPill = document.getElementById('orderStatusPill');
     const orderEyebrow = document.getElementById('orderEyebrow');
+    const orderSubtitle = document.getElementById('orderSubtitle');
     const orderTitle = document.getElementById('orderTitle');
     const orderUnitPrice = document.getElementById('orderUnitPrice');
+    const orderThumbStdName = document.getElementById('orderThumbStdName');
+    const orderThumbCustomName = document.getElementById('orderThumbCustomName');
+    const orderStdName = document.getElementById('orderStdName');
+    const orderStdDesc = document.getElementById('orderStdDesc');
+    const orderCustomName = document.getElementById('orderCustomName');
+    const orderCustomDesc = document.getElementById('orderCustomDesc');
     const orderStdPrice = document.getElementById('orderStdPrice');
     const orderCustomPrice = document.getElementById('orderCustomPrice');
     const orderSizes = document.getElementById('orderSizes');
@@ -1494,14 +2034,27 @@
     const orderCustomBox = document.getElementById('orderCustomBox');
     const orderCustomNote = document.getElementById('orderCustomNote');
     const orderCustomCylinder = document.getElementById('orderCustomCylinder');
+    const orderVelcroBox = document.getElementById('orderVelcroBox');
+    const orderVelcroList = document.getElementById('orderVelcroList');
+    const orderVelcroEdit = orderVelcroBox ? orderVelcroBox.querySelector('.order-velcro-edit') : null;
     const orderName = document.getElementById('orderName');
     const orderLocation = document.getElementById('orderLocation');
     const orderPayment = document.getElementById('orderPayment');
     const orderSummaryLine = document.getElementById('orderSummaryLine');
     const orderTotalPrice = document.getElementById('orderTotalPrice');
     const orderWaBtn = document.getElementById('orderWaBtn');
+    const orderLines = document.getElementById('orderLines');
     const orderColorways = document.getElementById('orderColorways');
     const editionButtons = Array.from(document.querySelectorAll('[data-order-edition]'));
+
+    if (activeItem.isVelcro && !activePatches.length) {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem('guufVelcroCombo') || 'null');
+        if (saved && Array.isArray(saved.patches) && saved.patches.length) {
+          activePatches = saved.patches;
+        }
+      } catch (_) {}
+    }
 
     function renderSizes() {
       if (!orderSizes) return;
@@ -1522,9 +2075,55 @@
       });
     }
 
+    const orderGroups = {
+      batch: galleryItems,
+      velcro: velcroItems,
+      waitlist: waitlistItems
+    };
+
+    function currentGroupKey() {
+      if (activeItem.isVelcro) return 'velcro';
+      if (activeItem.isPreorder) return 'waitlist';
+      return 'batch';
+    }
+
+    function renderLines() {
+      if (!orderLines) return;
+      const lines = [
+        { key: 'batch', label: 'Batch 01' },
+        { key: 'velcro', label: 'Velcro Lab' },
+        { key: 'waitlist', label: 'Waitlist' }
+      ].filter(l => orderGroups[l.key].length);
+      const activeKey = currentGroupKey();
+      orderLines.innerHTML = lines.map(l =>
+        `<button class="order-line-btn${l.key === activeKey ? ' is-active' : ''}" type="button" data-line="${escapeAttr(l.key)}" aria-pressed="${l.key === activeKey ? 'true' : 'false'}">${escapeAttr(l.label)}</button>`
+      ).join('');
+      orderLines.querySelectorAll('.order-line-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-line');
+          const group = orderGroups[key] || [];
+          if (!group.length) return;
+          const switchingToVelcro = key === 'velcro';
+          const switchingFromVelcro = activeItem.isVelcro;
+          activeItem = group.find(x => x.slug === activeItem.slug) || group[0];
+          if (switchingToVelcro && !switchingFromVelcro && !activePatches.length) {
+            activePatches = ['guuf-mark', 'star'];
+          }
+          if (!switchingToVelcro) activePatches = [];
+          if (!activeItem.sizes.includes(activeSize)) {
+            activeSize = activeItem.sizes.includes('M') ? 'M' : activeItem.sizes[0];
+          }
+          renderLines();
+          renderColorways();
+          renderSizes();
+          syncOrder();
+        });
+      });
+    }
+
     function renderColorways() {
       if (!orderColorways) return;
-      const group = activeItem.isPreorder ? waitlistItems : galleryItems;
+      const group = orderGroups[currentGroupKey()] || galleryItems;
       orderColorways.innerHTML = group.map(it => {
         const isActive = it.slug === activeItem.slug;
         const swatch = it.swatch
@@ -1550,24 +2149,52 @@
 
     function syncOrder() {
       const isCustom = activeEdition === 'custom';
+      const isVelcro = !!activeItem.isVelcro;
       const unitPrice = isCustom ? activeItem.customPrice : activeItem.price;
       const targetSrc = isCustom ? activeItem.customSrc : activeItem.src;
+      const patchNames = isVelcro ? activePatches.map(velcroPatchName) : [];
 
       if (orderImg && targetSrc) swapImageSmooth(orderImg, targetSrc);
-      if (orderImg) orderImg.alt = `${activeItem.title} (${isCustom ? 'Custom Design' : 'GUUF Logo'})`;
-      if (orderPkgBadge) orderPkgBadge.classList.toggle('is-custom', isCustom);
+      if (orderImg) {
+        orderImg.alt = isVelcro
+          ? `${activeItem.title} Velcro tee with removable patches`
+          : `${activeItem.title} (${isCustom ? 'Custom Design' : 'GUUF Logo'})`;
+      }
+      if (orderPkgBadge) {
+        orderPkgBadge.textContent = isVelcro ? 'Velcro Pack' : 'Custom Preview';
+        orderPkgBadge.classList.toggle('is-custom', isCustom || isVelcro);
+      }
 
       if (orderThumbStdImg && activeItem.src) orderThumbStdImg.src = activeItem.src;
       if (orderThumbCustomImg && activeItem.customSrc) orderThumbCustomImg.src = activeItem.customSrc;
       if (orderThumbStdPrice) orderThumbStdPrice.textContent = activeItem.price;
       if (orderThumbCustomPrice) orderThumbCustomPrice.textContent = activeItem.customPrice;
+      if (orderThumbStdName) orderThumbStdName.textContent = isVelcro ? 'Velcro Pack' : 'GUUF Logo';
+      if (orderThumbCustomName) orderThumbCustomName.textContent = isVelcro ? 'Extra / Custom Patches' : 'Custom Design';
+      if (orderStdName) orderStdName.textContent = isVelcro ? 'Velcro Pack (3 patches)' : 'GUUF Logo';
+      if (orderStdDesc) orderStdDesc.textContent = isVelcro
+        ? 'Removable Velcro patches included + matching cylinder'
+        : 'Official chest logo + matching cylinder';
+      if (orderCustomName) orderCustomName.textContent = isVelcro ? 'Extra Patches + Custom' : 'Custom Design';
+      if (orderCustomDesc) orderCustomDesc.textContent = isVelcro
+        ? '4+ patches or your own Velcro patch design'
+        : 'Your artwork, logo, or text + cylinder';
 
       if (orderStatusPill) {
-        orderStatusPill.textContent = activeItem.isPreorder ? `${activeItem.tag} \u00b7 Preorder` : 'Batch 01 \u00b7 In Stock';
+        orderStatusPill.textContent = activeItem.isPreorder
+          ? `${activeItem.tag} \u00b7 Preorder`
+          : (isVelcro ? 'Velcro Drop \u00b7 In Stock' : 'Batch 01 \u00b7 In Stock');
         orderStatusPill.classList.toggle('is-preorder', activeItem.isPreorder);
       }
       if (orderEyebrow) {
-        orderEyebrow.textContent = activeItem.isPreorder ? `${activeItem.tag} \u00b7 Preorder Tee + Cylinder` : 'Batch 01 \u00b7 Tee + Cylinder';
+        orderEyebrow.textContent = activeItem.isPreorder
+          ? `${activeItem.tag} \u00b7 Preorder Tee + Cylinder`
+          : (isVelcro ? 'Velcro Drop \u00b7 Tee + Removable Patches' : 'Batch 01 \u00b7 Tee + Cylinder');
+      }
+      if (orderSubtitle) {
+        orderSubtitle.textContent = isVelcro
+          ? 'Heavyweight 260 GSM Velcro tee with removable, swappable patches packed in a color-matched reusable cylinder.'
+          : 'Heavyweight 260 GSM tee packed in a color-matched reusable cylinder.';
       }
       if (orderTitle) orderTitle.textContent = activeItem.title;
       if (orderUnitPrice) orderUnitPrice.textContent = unitPrice;
@@ -1581,13 +2208,29 @@
       });
 
       if (orderCustomBox) orderCustomBox.hidden = !isCustom;
+      if (orderCustomNote) {
+        orderCustomNote.placeholder = isVelcro
+          ? 'Describe your extra Velcro patch design or send artwork on WhatsApp'
+          : 'Describe your design or text \u2014 or send your artwork straight on WhatsApp';
+      }
+      if (orderVelcroBox) orderVelcroBox.hidden = !isVelcro;
+      if (orderVelcroList && isVelcro) {
+        orderVelcroList.innerHTML = patchNames.length
+          ? patchNames.map(n => `<span class="order-velcro-chip">${escapeAttr(n)}</span>`).join('')
+          : '<span class="order-velcro-chip is-muted">No patches picked yet</span>';
+      }
+      if (orderVelcroEdit && isVelcro && activeItem.color) {
+        orderVelcroEdit.setAttribute('href', `velcro.html?color=${encodeURIComponent(activeItem.color)}${activePatches.length ? '&patches=' + encodeURIComponent(activePatches.join(',')) : ''}`);
+      }
       if (orderQtyVal) orderQtyVal.textContent = String(qty);
       if (orderQtyMinus) orderQtyMinus.disabled = qty <= 1;
 
       const unitNum = parseGhsAmount(unitPrice);
       const totalNum = unitNum * qty;
       const totalFormatted = `GHS ${Number.isInteger(totalNum) ? totalNum : totalNum.toFixed(2)}`;
-      const pkgShort = isCustom ? 'Custom Design' : 'GUUF Logo';
+      const pkgShort = isVelcro
+        ? (isCustom ? 'Extra / Custom Velcro Patches' : 'Velcro Pack')
+        : (isCustom ? 'Custom Design' : 'GUUF Logo');
 
       if (orderSummaryLine) {
         orderSummaryLine.textContent = `${qty} \u00d7 ${activeItem.title} \u00b7 ${pkgShort} \u00b7 Size ${activeSize}`;
@@ -1608,7 +2251,9 @@
           customerName: orderName ? orderName.value : '',
           location: orderLocation ? orderLocation.value : '',
           payment,
-          isPreorder: activeItem.isPreorder
+          isPreorder: activeItem.isPreorder,
+          isVelcro,
+          patches: patchNames
         }));
       }
 
@@ -1617,7 +2262,8 @@
         const nextUrl = guufOrderPageLink(activeItem.title, {
           size: activeSize,
           edition: activeEdition,
-          isPreorder: activeItem.isPreorder
+          isPreorder: activeItem.isPreorder,
+          patches: isVelcro ? activePatches : []
         });
         window.history.replaceState(null, '', nextUrl);
       } catch (_) {}
@@ -1668,6 +2314,7 @@
       orderCustomCylinder.addEventListener('change', syncOrder);
     }
 
+    renderLines();
     renderColorways();
     renderSizes();
     syncOrder();
@@ -1916,10 +2563,12 @@
 
     const hasGallery = !!document.getElementById('gGrid');
     const hasWaitlist = !!document.getElementById('waitlistGrid');
-    if (!hasGallery && !hasWaitlist) return;
+    const hasVelcro = !!document.getElementById('vlabStage') || !!document.getElementById('velcroGrid');
+    if (!hasGallery && !hasWaitlist && !hasVelcro) return;
 
     let lastGallerySig = JSON.stringify(window.GUUF_GALLERY || []);
     let lastWaitlistSig = JSON.stringify(window.GUUF_WAITLIST || []);
+    let lastVelcroSig = JSON.stringify(window.GUUF_VELCRO || []) + '|' + JSON.stringify(window.GUUF_VELCRO_PATCHES || []);
     let pending = 0;
 
     function done() {
@@ -1927,6 +2576,7 @@
       if (pending > 0) return;
       const gSig = JSON.stringify(window.GUUF_GALLERY || []);
       const wSig = JSON.stringify(window.GUUF_WAITLIST || []);
+      const vSig = JSON.stringify(window.GUUF_VELCRO || []) + '|' + JSON.stringify(window.GUUF_VELCRO_PATCHES || []);
       if (gSig !== lastGallerySig) {
         lastGallerySig = gSig;
         if (typeof window.__GUUF_RENDER_GALLERY__ === 'function') window.__GUUF_RENDER_GALLERY__();
@@ -1934,6 +2584,10 @@
       if (wSig !== lastWaitlistSig) {
         lastWaitlistSig = wSig;
         if (typeof window.__GUUF_RENDER_WAITLIST__ === 'function') window.__GUUF_RENDER_WAITLIST__();
+      }
+      if (vSig !== lastVelcroSig) {
+        lastVelcroSig = vSig;
+        if (typeof window.__GUUF_RENDER_VELCRO__ === 'function') window.__GUUF_RENDER_VELCRO__();
       }
     }
 
@@ -1951,6 +2605,10 @@
       if (document.hidden) return;
       if (hasGallery) loadScript('assets/clothing/gallery-data.js');
       if (hasWaitlist) loadScript('assets/clothing/waitlist/waitlist-data.js');
+      if (hasVelcro) {
+        loadScript('assets/clothing/Velcro/velcro-data.js');
+        loadScript('assets/clothing/Velcro/patches-data.js');
+      }
     }
 
     // Poll for changes (watch-gallery.bat updates the data files)

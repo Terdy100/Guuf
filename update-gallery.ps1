@@ -120,7 +120,6 @@ foreach ($f in $wfiles) {
   $tag = "Coming soon"
   if ($existingW.ContainsKey($src)) {
     $prev = $existingW[$src]
-    if ($prev.PSObject.Properties['customSrc'] -and $prev.customSrc) { $witem['customSrc'] = [string]$prev.customSrc }
     if ($prev.title) { $title = [string]$prev.title }
     if ($prev.tag) { $tag = [string]$prev.tag }
   }
@@ -140,6 +139,59 @@ if ($witems.Count -eq 0) { $wjson = "[]" }
 $wjs = "window.GUUF_WAITLIST = " + $wjson + ";" + [Environment]::NewLine
 [System.IO.File]::WriteAllText($waitlistJson, $wjson + [Environment]::NewLine, [System.Text.UTF8Encoding]::new($false))
 [System.IO.File]::WriteAllText($waitlistJs, $wjs, [System.Text.UTF8Encoding]::new($false))
+
+# --- Velcro ---
+$velcroFolder = Join-Path $folder "Velcro"
+$velcroJs = Join-Path $velcroFolder "velcro-data.js"
+$velcroJson = Join-Path $velcroFolder "velcro.json"
+if (Test-Path -LiteralPath $velcroFolder) {
+  $existingV = @{}
+  if (Test-Path -LiteralPath $velcroJson) {
+    try { $oldV = Get-Content -LiteralPath $velcroJson -Raw | ConvertFrom-Json; foreach ($item in $oldV) { if ($item.src) { $existingV[$item.src] = $item } } } catch {}
+  }
+  $vfiles = Get-ChildItem -LiteralPath $velcroFolder -File | Where-Object { $allowed -contains $_.Extension.ToLower() } | Sort-Object Name
+  $vitems = @()
+  foreach ($f in $vfiles) {
+    $src = "assets/clothing/Velcro/" + $f.Name
+    $base = [System.IO.Path]::GetFileNameWithoutExtension($f.Name)
+    $color = ($base -replace '[-_]+',' ').Trim()
+    $title = if ($color -match '(?i)guuf') { $color } else { "GUUF Velcro " + $color }
+    $tag = "Velcro Drop"
+    $swatch = ""
+    $sizes = @("S","M","L","XL")
+    $price = "GHS 120"
+    $customPrice = "GHS 140"
+    if ($existingV.ContainsKey($src)) {
+      $prev = $existingV[$src]
+      if ($prev.title) { $title = [string]$prev.title }
+      if ($prev.tag) { $tag = [string]$prev.tag }
+      if ($prev.PSObject.Properties['swatch'] -and $prev.swatch) { $swatch = [string]$prev.swatch }
+      if ($prev.PSObject.Properties['sizes'] -and $prev.sizes) { $sizes = @($prev.sizes) }
+      if ($prev.PSObject.Properties['price'] -and $null -ne $prev.price) { $price = [string]$prev.price }
+      if ($prev.PSObject.Properties['customPrice'] -and $null -ne $prev.customPrice) { $customPrice = [string]$prev.customPrice }
+    }
+    $vitem = [ordered]@{
+      src = $src
+      customSrc = $src
+      title = $title
+      color = $color
+      category = "velcro"
+      tag = $tag
+      swatch = $swatch
+      sizes = $sizes
+      price = $price
+      customPrice = $customPrice
+    }
+    $vitems += $vitem
+  }
+  $vjson = $vitems | ConvertTo-Json -Depth 5
+  if ($vitems.Count -eq 1) { $vjson = "[$vjson]" }
+  if ($vitems.Count -eq 0) { $vjson = "[]" }
+  $vjs = "window.GUUF_VELCRO = " + $vjson + ";" + [Environment]::NewLine
+  [System.IO.File]::WriteAllText($velcroJson, $vjson + [Environment]::NewLine, [System.Text.UTF8Encoding]::new($false))
+  [System.IO.File]::WriteAllText($velcroJs, $vjs, [System.Text.UTF8Encoding]::new($false))
+  Write-Host "Updated Velcro with $($vitems.Count) item(s)."
+}
 
 Write-Host "Updated gallery with $($items.Count) item(s)."
 Write-Host "Updated waitlist with $($witems.Count) item(s)."

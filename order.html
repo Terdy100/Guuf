@@ -1,23 +1,23 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Confirm your GUUF Batch 01 tee &amp; reusable cylinder order — choose Standard or Custom Design, select size and quantity, and send straight to WhatsApp." />
-  <title>GUUF — Confirm Your Order</title>
+  <meta name="description" content="Confirm your GUUF Batch 01 tee &amp; reusable cylinder order â€” choose Standard or Custom Design, select size and quantity, and send straight to WhatsApp." />
+  <title>GUUF â€” Confirm Your Order</title>
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="GUUF — Confirm Your Order (Batch 01 · Accra)" />
+  <meta property="og:title" content="GUUF â€” Confirm Your Order (Batch 01 Â· Accra)" />
   <meta property="og:description" content="Review your tee colorway, package, size, and delivery details before sending your order on WhatsApp." />
   <meta property="og:image" content="assets/Scroll%20Pass/flyer-1.jpeg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="GUUF — Confirm Your Order (Batch 01 · Accra)" />
+  <meta name="twitter:title" content="GUUF â€” Confirm Your Order (Batch 01 Â· Accra)" />
   <meta name="twitter:description" content="Review your tee colorway, package, size, and delivery details before sending your order on WhatsApp." />
   <meta name="twitter:image" content="assets/Scroll%20Pass/flyer-1.jpeg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect x='14' y='14' width='100' height='100' rx='30' fill='%23D7FF5A'/%3E%3Cpath d='M64 42c-13.8 0-25 11.2-25 25s11.2 25 25 25c8.5 0 16-4.2 20.5-10.7' fill='none' stroke='%23161614' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M69 67h17v15' fill='none' stroke='%23161614' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='89' cy='45' r='4.5' fill='%23161614'/%3E%3C/svg%3E" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=51" />
+  <link rel="stylesheet" href="styles.css?v=49" />
 </head>
 <body class="order-page">
   <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
@@ -33,7 +33,8 @@
     </button>
     <nav class="nav-menu" id="navMenu">
       <a class="nav-link" href="index.html">Home</a>
-      <a class="nav-link" href="index.html#collection">Batch 01</a>
+      <a class="nav-link" href="delivery.html">Delivery</a>
+      <a class="nav-link" href="velcro.html">Velcro Lab</a>
       <a class="nav-link" href="gallery.html">Catalogue</a>
       <a class="nav-link" href="gallery.html#waitlist">Waitlist</a>
       <a class="nav-link" href="index.html#faq">FAQ</a>
@@ -63,21 +64,23 @@
             <button class="order-thumb is-active" type="button" data-order-edition="standard" aria-pressed="true">
               <img id="orderThumbStdImg" src="assets/clothing/standard/guuf-black-std.jpg" alt="Standard GUUF Logo preview" loading="lazy" decoding="async" />
               <div class="order-thumb-meta">
-                <span class="order-thumb-name">GUUF Logo</span>
+                <span class="order-thumb-name" id="orderThumbStdName">GUUF Logo</span>
                 <span class="order-thumb-price" id="orderThumbStdPrice">GHS 90</span>
               </div>
             </button>
             <button class="order-thumb" type="button" data-order-edition="custom" aria-pressed="false">
               <img id="orderThumbCustomImg" src="assets/clothing/custom/guuf-black-custom.jpg" alt="Custom Design preview" loading="lazy" decoding="async" />
               <div class="order-thumb-meta">
-                <span class="order-thumb-name">Custom Design</span>
+                <span class="order-thumb-name" id="orderThumbCustomName">Custom Design</span>
                 <span class="order-thumb-price" id="orderThumbCustomPrice">GHS 110</span>
               </div>
             </button>
           </div>
 
           <div class="order-colorways">
-            <p class="order-label">Switch colorway</p>
+            <p class="order-label">Switch collection</p>
+            <div class="order-lines" id="orderLines" role="group" aria-label="Choose collection"></div>
+            <p class="order-label order-label--sub">Switch colorway</p>
             <div class="order-colorway-list" id="orderColorways"></div>
           </div>
         </div>
@@ -90,7 +93,7 @@
               <h1 class="order-title" id="orderTitle">GUUF Black</h1>
               <span class="order-unit-price" id="orderUnitPrice">GHS 90</span>
             </div>
-            <p class="order-subtitle">Heavyweight 260 GSM tee packed in a color-matched reusable cylinder.</p>
+            <p class="order-subtitle" id="orderSubtitle">Heavyweight 260 GSM tee packed in a color-matched reusable cylinder.</p>
           </div>
 
           <!-- Step 1: Package -->
@@ -99,19 +102,26 @@
             <div class="order-editions" id="orderEditions" role="group" aria-label="Choose package">
               <button class="order-edition-card is-active" type="button" data-order-edition="standard" aria-pressed="true">
                 <div class="order-edition-top">
-                  <span class="order-edition-name">GUUF Logo</span>
+                  <span class="order-edition-name" id="orderStdName">GUUF Logo</span>
                   <span class="order-edition-price" id="orderStdPrice">GHS 90</span>
                 </div>
-                <p class="order-edition-desc">Official chest logo + matching cylinder</p>
+                <p class="order-edition-desc" id="orderStdDesc">Official chest logo + matching cylinder</p>
               </button>
               <button class="order-edition-card" type="button" data-order-edition="custom" aria-pressed="false">
                 <div class="order-edition-top">
-                  <span class="order-edition-name">Custom Design</span>
+                  <span class="order-edition-name" id="orderCustomName">Custom Design</span>
                   <span class="order-edition-price" id="orderCustomPrice">GHS 110</span>
                 </div>
-                <p class="order-edition-desc">Your artwork, logo, or text + cylinder</p>
+                <p class="order-edition-desc" id="orderCustomDesc">Your artwork, logo, or text + cylinder</p>
               </button>
             </div>
+          </div>
+
+          <!-- Velcro patch combo -->
+          <div class="order-block order-velcro-box" id="orderVelcroBox" hidden>
+            <p class="order-label">Your Velcro patch combo</p>
+            <div class="order-velcro-list" id="orderVelcroList"></div>
+            <a class="order-velcro-edit" href="velcro.html">Edit patches in Velcro Lab &rarr;</a>
           </div>
 
           <!-- Step 2: Size & Quantity -->
@@ -148,6 +158,7 @@
           <!-- Step 4: Delivery & Payment -->
           <div class="order-block">
             <p class="order-label">Delivery &amp; payment</p>
+            <p class="order-delivery-hint">Not sure how to receive your shirt? <a href="delivery.html">Compare Parcel Station Pickup (from GHS 20, same or next day) vs Bolt / Uber &rarr;</a></p>
             <div class="order-fields">
               <div class="order-field">
                 <label class="order-field-label" for="orderName">Your Name (optional)</label>
@@ -200,7 +211,9 @@
         <div class="footer-col">
           <p class="footer-col-title">Explore</p>
           <a class="footer-link" href="index.html#collection">Batch 01</a>
+          <a class="footer-link" href="velcro.html">Velcro Lab</a>
           <a class="footer-link" href="gallery.html">Clothing Gallery</a>
+          <a class="footer-link" href="delivery.html">Delivery &amp; Pickup</a>
           <a class="footer-link" href="index.html#lookbook">Lookbook</a>
           <a class="footer-link" href="index.html#faq">FAQ</a>
         </div>
@@ -227,8 +240,19 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="assets/clothing/gallery-data.js?v=51"></script>
-  <script src="assets/clothing/waitlist/waitlist-data.js?v=51"></script>
-  <script src="app.js?v=52"></script>
+  <script src="assets/clothing/gallery-data.js?v=49"></script>
+  <script src="assets/clothing/waitlist/waitlist-data.js?v=49"></script>
+  <script src="assets/clothing/Velcro/velcro-data.js?v=1"></script>
+  <script src="assets/clothing/Velcro/patches-data.js?v=1"></script>
+  <script src="app.js?v=49"></script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
